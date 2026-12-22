@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Register | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <div class="auth-container">
+
+        <div class="auth-header">
+            <a href="/" class="auth-logo">
+                Skill<span>Swap.</span>
+            </a>
+
+            <h1>Create Your Account</h1>
+
+            <p>Join SkillSwap and start exchanging skills!</p>
+        </div>
+
+        {% if message %}
+            <div class="form-message">{{ message }}</div>
+        {% endif %}
+
+        <form action="/register" method="POST">
+
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    required
+                    value="{{ request.form.get('name', '') }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    required
+                    value="{{ request.form.get('email', '') }}"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Create a password (minimum 8 characters)"
+                    minlength="8"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="teach">Skills I Can Teach</label>
+                <textarea
+                    id="teach"
+                    name="teach"
+                    placeholder="Example: Python, HTML, Drawing"
+                    required
+                >{{ request.form.get('teach', '') }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="learn">Skills I Want to Learn</label>
+                <textarea
+                    id="learn"
+                    name="learn"
+                    placeholder="Example: Java, UI/UX Design, Photography"
+                    required
+                >{{ request.form.get('learn', '') }}</textarea>
+            </div>
+
+            <button type="submit" class="auth-submit">
+                Create Account
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="/login">Login</a>
+        </p>
+
+    </div>
+
+</body>
+</html>

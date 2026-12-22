@@ -1,0 +1,572 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .ss-streak-section {
+            margin: 25px 0;
+        }
+
+        .ss-streak-card {
+            background: white;
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .ss-streak-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .ss-streak-top h2 {
+            color: #087f80;
+            margin: 0;
+        }
+
+        .ss-streak-number {
+            font-size: 42px;
+            font-weight: bold;
+            color: #087f80;
+            margin: 15px 0 5px;
+        }
+
+        .ss-streak-description {
+            color: #777;
+            margin-top: 5px;
+        }
+
+        .ss-log-btn {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #087f80;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .ss-log-btn:hover {
+            background: #06696a;
+        }
+
+        .ss-milestones {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .ss-milestone {
+            flex: 1;
+            min-width: 90px;
+            padding: 14px 8px;
+            border-radius: 10px;
+            background: #f1f7f7;
+            text-align: center;
+            color: #777;
+            border: 1px solid #e1eeee;
+        }
+
+        .ss-milestone.unlocked {
+            background: #e0f4ee;
+            color: #087f80;
+            border-color: #9dd6c5;
+        }
+
+        .ss-milestone strong {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .ss-milestone span {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .ss-streak-message {
+            color: #087f80;
+            font-weight: bold;
+            margin-top: 18px;
+        }
+
+        @media(max-width: 600px) {
+            .ss-streak-card {
+                padding: 18px;
+            }
+
+            .ss-streak-number {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+
+<body class="ss-dashboard">
+
+    <!-- Sidebar -->
+    <aside class="ss-sidebar" id="sidebar">
+
+        <div class="ss-brand">
+            <span class="ss-brand-icon">🎓</span>
+            <span class="ss-brand-name">SkillSwap</span>
+        </div>
+
+        <p class="ss-menu-label">MAIN MENU</p>
+
+        <nav class="ss-sidebar-nav">
+
+            <a href="/dashboard" class="ss-nav-link active">
+                <span>▦</span>
+                <span class="ss-link-text" id="navDashboard">Dashboard</span>
+            </a>
+
+            <a href="/profile" class="ss-nav-link">
+                <span>👤</span>
+                <span class="ss-link-text" id="navProfile">My Profile</span>
+            </a>
+
+            <a href="/matches" class="ss-nav-link">
+                <span>🔍</span>
+                <span class="ss-link-text" id="navExplore">Explore Skills</span>
+            </a>
+
+            <a href="/requests" class="ss-nav-link">
+                <span>📥</span>
+                <span class="ss-link-text" id="navIncoming">Incoming Requests</span>
+            </a>
+
+            <a href="/sent_requests" class="ss-nav-link">
+                <span>📤</span>
+                <span class="ss-link-text" id="navSent">Sent Requests</span>
+            </a>
+
+            <a href="{{ url_for('view_notifications') }}" class="ss-nav-link">
+                <span>🔔</span>
+                <span class="ss-link-text" id="navNotifications">Notifications</span>
+
+                {% if unread_count > 0 %}
+                    <span class="ss-notification-badge">{{ unread_count }}</span>
+                {% endif %}
+            </a>
+
+            <a href="{{ url_for('my_connections') }}" class="ss-nav-link">
+                <span>👥</span>
+                <span class="ss-link-text" id="navConnections">My Connections</span>
+            </a>
+
+            <a href="{{ url_for('session_invitations') }}" class="ss-nav-link">
+                <span>📅</span>
+                <span class="ss-link-text" id="navSessions">Session Invitations</span>
+            </a>
+
+        </nav>
+
+        <div class="ss-sidebar-bottom">
+            <form action="/logout" method="POST">
+                <button type="submit" class="ss-logout">
+                    <span>↪</span>
+                    <span class="ss-link-text" id="navLogout">Logout</span>
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="ss-main">
+
+        <!-- Top Navigation Bar -->
+        <header class="ss-topbar">
+
+            <button type="button"
+                    class="ss-toggle"
+                    id="sidebarToggle"
+                    aria-label="Toggle sidebar"
+                    aria-expanded="true">
+                ☰
+            </button>
+
+            <div class="ss-topbar-title">
+                <h2 id="pageDashboard">Dashboard</h2>
+                <p id="pageSubtitle">Your personal learning space</p>
+            </div>
+
+            <div class="ss-user">
+
+                <select id="languageSelect"
+                        class="ss-language-select"
+                        aria-label="Select language">
+
+                    <option value="en">🇬🇧 English</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="hi">हिन्दी</option>
+
+                </select>
+
+                <div class="ss-avatar">
+                    {{ user["name"][0]|upper }}
+                </div>
+
+                <span>{{ user["name"] }}</span>
+
+            </div>
+
+        </header>
+
+        <div class="ss-content">
+
+            <!-- Profile Section -->
+            <section class="ss-section">
+
+                <div class="ss-section-heading">
+
+                    <h2 id="headingProfile">My Profile</h2>
+
+                    <a href="/profile"
+                       class="ss-edit-btn"
+                       id="editProfile">
+                        Edit Profile
+                    </a>
+
+                </div>
+
+                <div class="ss-profile-card">
+
+                    <div class="ss-profile-avatar">
+                        {{ user["name"][0]|upper }}
+                    </div>
+
+                    <div>
+                        <h3>{{ user["name"] }}</h3>
+                        <p>{{ user["email"] }}</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Skills Section -->
+            <section class="ss-section">
+
+                <div class="ss-section-heading">
+
+                    <h2 id="headingSkills">My Skills</h2>
+
+                    <p id="skillsSubtitle">
+                        Share what you know and discover what you can learn.
+                    </p>
+
+                </div>
+
+                <div class="ss-skills-grid">
+
+                    <div class="ss-skill-card">
+
+                        <div class="ss-skill-icon">🎓</div>
+
+                        <h3 id="headingTeach">Skills I Can Teach</h3>
+
+                        <p>{{ user["teach"] }}</p>
+
+                    </div>
+
+                    <div class="ss-skill-card">
+
+                        <div class="ss-skill-icon">🚀</div>
+
+                        <h3 id="headingLearn">Skills I Want to Learn</h3>
+
+                        <p>{{ user["learn"] }}</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Learning Streak Section -->
+            <section class="ss-streak-section">
+
+                <div class="ss-streak-card">
+
+                    <div class="ss-streak-top">
+                        <h2 id="streakHeading">🔥 My Learning Streak</h2>
+                    </div>
+
+                    <div class="ss-streak-number">
+                        {{ current_streak|default(0) }} 🔥
+                    </div>
+
+                    <p class="ss-streak-description"
+                       id="streakDescription">
+                        Consecutive days of learning. Keep going!
+                    </p>
+
+                    <form method="POST"
+                          action="{{ url_for('log_learning') }}">
+
+                        <button type="submit"
+                                class="ss-log-btn"
+                                id="logLearningButton">
+                            + Log Learning Activity
+                        </button>
+
+                    </form>
+
+                    <div class="ss-milestones">
+
+                        <div class="ss-milestone {% if current_streak|default(0) >= 3 %}unlocked{% endif %}">
+                            <strong>🥉 3</strong>
+                            <span id="milestone3">3 Days</span>
+                        </div>
+
+                        <div class="ss-milestone {% if current_streak|default(0) >= 7 %}unlocked{% endif %}">
+                            <strong>🥈 7</strong>
+                            <span id="milestone7">7 Days</span>
+                        </div>
+
+                        <div class="ss-milestone {% if current_streak|default(0) >= 15 %}unlocked{% endif %}">
+                            <strong>🥇 15</strong>
+                            <span id="milestone15">15 Days</span>
+                        </div>
+
+                        <div class="ss-milestone {% if current_streak|default(0) >= 30 %}unlocked{% endif %}">
+                            <strong>🏆 30</strong>
+                            <span id="milestone30">30 Days</span>
+                        </div>
+
+                    </div>
+
+                    {% if current_streak|default(0) >= 30 %}
+                        <p class="ss-streak-message" id="streakMessage">
+                            Amazing! You achieved the 30-day milestone!
+                        </p>
+                    {% elif current_streak|default(0) >= 15 %}
+                        <p class="ss-streak-message" id="streakMessage">
+                            Excellent! You reached the 15-day milestone!
+                        </p>
+                    {% elif current_streak|default(0) >= 7 %}
+                        <p class="ss-streak-message" id="streakMessage">
+                            Great work! You reached a 7-day streak!
+                        </p>
+                    {% elif current_streak|default(0) >= 3 %}
+                        <p class="ss-streak-message" id="streakMessage">
+                            Good job! You reached a 3-day streak!
+                        </p>
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+            <!-- Quick Action -->
+            <section class="ss-quick-action">
+
+                <div>
+                    <h2 id="headingAction">
+                        Ready to exchange skills?
+                    </h2>
+
+                    <p id="actionSubtitle">
+                        Find students who share your learning interests.
+                    </p>
+                </div>
+
+                <a href="/matches"
+                   class="ss-explore-btn"
+                   id="exploreButton">
+                    Explore Skills →
+                </a>
+
+            </section>
+
+            <footer class="ss-footer">
+                SkillSwap © 2026 | Learn • Teach • Connect
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- Sidebar Toggle Script -->
+    <script>
+        const sidebar = document.getElementById("sidebar");
+        const toggle = document.getElementById("sidebarToggle");
+
+        toggle.addEventListener("click", function () {
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle("ss-mobile-open");
+            } else {
+                document.body.classList.toggle("ss-sidebar-collapsed");
+            }
+
+            toggle.setAttribute(
+                "aria-expanded",
+                toggle.getAttribute("aria-expanded") !== "true"
+            );
+
+        });
+    </script>
+
+    <!-- Language Translation Script -->
+    <script>
+
+        const translations = {
+
+            en: {
+                navDashboard: "Dashboard",
+                navProfile: "My Profile",
+                navExplore: "Explore Skills",
+                navIncoming: "Incoming Requests",
+                navSent: "Sent Requests",
+                navNotifications: "Notifications",
+                navConnections: "My Connections",
+                navSessions: "Session Invitations",
+                navLogout: "Logout",
+
+                pageDashboard: "Dashboard",
+                pageSubtitle: "Your personal learning space",
+                headingProfile: "My Profile",
+                editProfile: "Edit Profile",
+                headingSkills: "My Skills",
+                skillsSubtitle: "Share what you know and discover what you can learn.",
+                headingTeach: "Skills I Can Teach",
+                headingLearn: "Skills I Want to Learn",
+                headingAction: "Ready to exchange skills?",
+                actionSubtitle: "Find students who share your learning interests.",
+                exploreButton: "Explore Skills →",
+
+                streakHeading: "🔥 My Learning Streak",
+                streakDescription: "Consecutive days of learning. Keep going!",
+                logLearningButton: "+ Log Learning Activity",
+                milestone3: "3 Days",
+                milestone7: "7 Days",
+                milestone15: "15 Days",
+                milestone30: "30 Days"
+            },
+
+            kn: {
+                navDashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                navProfile: "ನನ್ನ ಪ್ರೊಫೈಲ್",
+                navExplore: "ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                navIncoming: "ಸ್ವೀಕರಿಸಿದ ವಿನಂತಿಗಳು",
+                navSent: "ಕಳುಹಿಸಿದ ವಿನಂತಿಗಳು",
+                navNotifications: "ಅಧಿಸೂಚನೆಗಳು",
+                navConnections: "ನನ್ನ ಸಂಪರ್ಕಗಳು",
+                navSessions: "ಸೆಷನ್ ಆಹ್ವಾನಗಳು",
+                navLogout: "ಲಾಗ್ ಔಟ್",
+
+                pageDashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                pageSubtitle: "ನಿಮ್ಮ ವೈಯಕ್ತಿಕ ಕಲಿಕಾ ಸ್ಥಳ",
+                headingProfile: "ನನ್ನ ಪ್ರೊಫೈಲ್",
+                editProfile: "ಪ್ರೊಫೈಲ್ ಸಂಪಾದಿಸಿ",
+                headingSkills: "ನನ್ನ ಕೌಶಲ್ಯಗಳು",
+                skillsSubtitle: "ನಿಮಗೆ ತಿಳಿದಿರುವುದನ್ನು ಹಂಚಿಕೊಳ್ಳಿ ಮತ್ತು ಹೊಸ ಕೌಶಲ್ಯಗಳನ್ನು ಕಲಿಯಿರಿ.",
+                headingTeach: "ನಾನು ಕಲಿಸಬಹುದಾದ ಕೌಶಲ್ಯಗಳು",
+                headingLearn: "ನಾನು ಕಲಿಯಲು ಬಯಸುವ ಕೌಶಲ್ಯಗಳು",
+                headingAction: "ಕೌಶಲ್ಯಗಳನ್ನು ವಿನಿಮಯ ಮಾಡಿಕೊಳ್ಳಲು ಸಿದ್ಧರಿದ್ದೀರಾ?",
+                actionSubtitle: "ನಿಮ್ಮ ಕಲಿಕಾ ಆಸಕ್ತಿಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳುವ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಹುಡುಕಿ.",
+                exploreButton: "ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ →",
+
+                streakHeading: "🔥 ನನ್ನ ಕಲಿಕೆಯ ನಿರಂತರತೆ",
+                streakDescription: "ನಿರಂತರವಾಗಿ ಕಲಿತ ದಿನಗಳು. ಮುಂದುವರಿಯಿರಿ!",
+                logLearningButton: "+ ಕಲಿಕೆಯ ಚಟುವಟಿಕೆಯನ್ನು ದಾಖಲಿಸಿ",
+                milestone3: "3 ದಿನಗಳು",
+                milestone7: "7 ದಿನಗಳು",
+                milestone15: "15 ದಿನಗಳು",
+                milestone30: "30 ದಿನಗಳು"
+            },
+
+            hi: {
+                navDashboard: "डैशबोर्ड",
+                navProfile: "मेरी प्रोफ़ाइल",
+                navExplore: "कौशल खोजें",
+                navIncoming: "प्राप्त अनुरोध",
+                navSent: "भेजे गए अनुरोध",
+                navNotifications: "सूचनाएँ",
+                navConnections: "मेरे संपर्क",
+                navSessions: "सत्र आमंत्रण",
+                navLogout: "लॉग आउट",
+
+                pageDashboard: "डैशबोर्ड",
+                pageSubtitle: "आपका व्यक्तिगत शिक्षण स्थान",
+                headingProfile: "मेरी प्रोफ़ाइल",
+                editProfile: "प्रोफ़ाइल संपादित करें",
+                headingSkills: "मेरे कौशल",
+                skillsSubtitle: "अपना ज्ञान साझा करें और नए कौशल सीखें।",
+                headingTeach: "वे कौशल जो मैं सिखा सकता/सकती हूँ",
+                headingLearn: "वे कौशल जिन्हें मैं सीखना चाहता/चाहती हूँ",
+                headingAction: "क्या आप कौशलों का आदान-प्रदान करने के लिए तैयार हैं?",
+                actionSubtitle: "अपनी सीखने की रुचियों वाले विद्यार्थियों को खोजें।",
+                exploreButton: "कौशल खोजें →",
+
+                streakHeading: "🔥 मेरी सीखने की निरंतरता",
+                streakDescription: "लगातार सीखने के दिन। जारी रखें!",
+                logLearningButton: "+ सीखने की गतिविधि दर्ज करें",
+                milestone3: "3 दिन",
+                milestone7: "7 दिन",
+                milestone15: "15 दिन",
+                milestone30: "30 दिन"
+            }
+
+        };
+
+        const languageSelect = document.getElementById("languageSelect");
+
+        function changeLanguage(selectedLanguage) {
+
+            const selectedTranslations = translations[selectedLanguage];
+
+            if (!selectedTranslations) {
+                return;
+            }
+
+            Object.keys(selectedTranslations).forEach(function (id) {
+
+                const element = document.getElementById(id);
+
+                if (element) {
+                    element.textContent = selectedTranslations[id];
+                }
+
+            });
+
+            document.documentElement.lang = selectedLanguage;
+        }
+
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        languageSelect.value = savedLanguage;
+        changeLanguage(savedLanguage);
+
+        languageSelect.addEventListener("change", function () {
+
+            const selectedLanguage = this.value;
+
+            localStorage.setItem("skillswapLanguage", selectedLanguage);
+
+            changeLanguage(selectedLanguage);
+
+        });
+
+    </script>
+
+</body>
+</html>

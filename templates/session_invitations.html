@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Session Invitations | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f1f7f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .connections-nav {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            width: 100%;
+            box-sizing: border-box;
+            background: white;
+            padding: 15px 35px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+        }
+
+        .back-dashboard {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border: 1px solid #087f80;
+            border-radius: 8px;
+            background: #e8f6f6;
+            color: #087f80;
+            font-size: 14px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .back-dashboard:hover {
+            background: #087f80;
+            color: white;
+        }
+
+        .page-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #087f80;
+            text-align: center;
+        }
+
+        .invitation-card {
+            background: white;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .invitation-card h3 {
+            color: #087f80;
+            margin-top: 0;
+        }
+
+        .invitation-card p {
+            color: #555;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 20px;
+            background: #fff3cd;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .accepted {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .completed-status {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .empty-state {
+            text-align: center;
+            background: white;
+            padding: 45px;
+            border-radius: 12px;
+            color: #777;
+        }
+
+        .invitation-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .invitation-actions form {
+            margin: 0;
+        }
+
+        .accept-btn,
+        .reject-btn,
+        .complete-btn,
+        .rate-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .accept-btn,
+        .complete-btn {
+            background: #087f80;
+            color: white;
+        }
+
+        .reject-btn {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .rate-btn {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .accept-btn:hover,
+        .complete-btn:hover {
+            background: #06696a;
+        }
+
+        .reject-btn:hover {
+            background: #f1bfc4;
+        }
+
+        .rate-btn:hover {
+            background: #ffe69c;
+        }
+
+        .meet-link {
+            display: inline-block;
+            margin-top: 5px;
+            color: #087f80;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .meet-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .connections-nav {
+                padding: 12px 16px;
+            }
+
+            .page-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .invitation-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="connections-nav">
+    <a href="{{ url_for('my_connections') }}"
+       class="back-dashboard">
+        ← Back to Connections
+    </a>
+</nav>
+
+<div class="page-container">
+
+    <h1>📅 Session Invitations</h1>
+
+    <p style="text-align:center; color:#777;">
+        Manage your learning sessions, complete sessions and rate teachers.
+    </p>
+
+    {% if invitations %}
+
+        {% for invitation in invitations %}
+
+            <div class="invitation-card">
+
+                <h3>{{ invitation["skill"] }}</h3>
+
+                <p>
+                    <strong>From:</strong>
+                    {{ invitation["sender_name"] }}
+                </p>
+
+                <p>
+                    <strong>Teacher:</strong>
+                    {{ invitation["teacher_name"] or "Not specified" }}
+                </p>
+
+                <p>
+                    <strong>Date:</strong>
+                    {{ invitation["session_date"] }}
+                </p>
+
+                <p>
+                    <strong>Time:</strong>
+                    {{ invitation["session_time"] }}
+                </p>
+
+                <p>
+                    <strong>Notes:</strong>
+                    {{ invitation["notes"] or "No additional notes" }}
+                </p>
+
+                <p>
+                    <strong>Status:</strong>
+
+                    {% if invitation["completed"] %}
+                        <span class="status completed-status">
+                            COMPLETED
+                        </span>
+                    {% else %}
+                        <span class="status {{ invitation['status'] }}">
+                            {{ invitation["status"]|upper }}
+                        </span>
+                    {% endif %}
+                </p>
+
+                {% if invitation["meet_link"] %}
+                    <p>
+                        <strong>Google Meet:</strong><br>
+                        <a class="meet-link"
+                           href="{{ invitation['meet_link'] }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Join Google Meet ↗
+                        </a>
+                    </p>
+                {% endif %}
+
+                <div class="invitation-actions">
+
+                    {% if invitation["status"] == "pending" %}
+
+                        <form method="POST"
+                              action="{{ url_for('respond_session',
+                              session_id=invitation['id'],
+                              action='accepted') }}">
+
+                            <button type="submit" class="accept-btn">
+                                ✓ Accept
+                            </button>
+
+                        </form>
+
+                        <form method="POST"
+                              action="{{ url_for('respond_session',
+                              session_id=invitation['id'],
+                              action='rejected') }}">
+
+                            <button type="submit" class="reject-btn">
+                                ✕ Reject
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    {% if invitation["status"] == "accepted"
+                          and not invitation["completed"] %}
+
+                        <form method="POST"
+                              action="{{ url_for('complete_session',
+                              session_id=invitation['id'] ) }}">
+
+                            <button type="submit" class="complete-btn">
+                                ✓ Mark as Completed
+                            </button>
+
+                        </form>
+
+                    {% endif %}
+
+                    {% if invitation["completed"]
+                          and invitation["teacher_id"] != session["user_id"] %}
+
+                        <a class="rate-btn"
+                           href="{{ url_for('rate_teacher',
+                           session_id=invitation['id']) }}">
+                            ⭐ Rate Teacher
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <h2>No Session Invitations Yet</h2>
+            <p>Your received session invitations will appear here.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Sent Requests | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-page">
+
+    <!-- Navigation -->
+    <nav class="dashboard-nav">
+
+        <a href="/" class="auth-logo">
+            Skill<span>Swap.</span>
+        </a>
+
+        <div class="match-nav-links">
+
+            <select id="languageSelect"
+                    class="language-select"
+                    aria-label="Select language">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+
+            <a href="/dashboard" id="dashboardLink">Dashboard</a>
+
+            <a href="/matches" id="exploreLink">Explore Skills</a>
+
+            <a href="/requests" id="incomingLink">Incoming Requests</a>
+
+            <form action="/logout" method="POST">
+                <button type="submit"
+                        class="logout-btn"
+                        id="logoutButton">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="matches-container">
+
+        <section class="matches-heading">
+
+            <p class="tagline" data-i18n="tagline">
+                TRACK YOUR CONNECTIONS
+            </p>
+
+            <h1 data-i18n="heading">My Sent Requests</h1>
+
+            <p data-i18n="description">
+                Check the status of your skill exchange requests.
+            </p>
+
+        </section>
+
+
+        <!-- Sent Requests -->
+        <section class="matches-grid">
+
+            {% if requests %}
+
+                {% for req in requests %}
+
+                    <div class="match-card">
+
+                        <h2>{{ req.name }}</h2>
+
+                        <p class="student-email">
+                            {{ req.email }}
+                        </p>
+
+                        <div class="match-details">
+
+                            <h3 data-i18n="yourMessage">
+                                Your Message
+                            </h3>
+
+                            <p>
+                                {% if req.message %}
+                                    {{ req.message }}
+                                {% else %}
+                                    <span data-i18n="noMessage">
+                                        No message provided.
+                                    </span>
+                                {% endif %}
+                            </p>
+
+                        </div>
+
+                        <p>
+
+                            <strong data-i18n="requestStatus">
+                                Request Status:
+                            </strong>
+
+                            {% if req.status == 'pending' %}
+
+                                <span class="match-badge"
+                                      data-i18n="pending">
+                                    Pending
+                                </span>
+
+                            {% elif req.status == 'accepted' %}
+
+                                <span class="match-badge mutual-badge"
+                                      data-i18n="accepted">
+                                    Accepted
+                                </span>
+
+                            {% else %}
+
+                                <span class="match-badge"
+                                      data-i18n="rejected">
+                                    Rejected
+                                </span>
+
+                            {% endif %}
+
+                        </p>
+
+                        <p>
+                            <strong data-i18n="sentOn">Sent On:</strong>
+                            {{ req.created_at }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-matches">
+
+                    <div class="empty-icon">📨</div>
+
+                    <h2 data-i18n="noRequests">
+                        No Sent Requests
+                    </h2>
+
+                    <p data-i18n="noRequestsDescription">
+                        You haven't sent any skill exchange requests yet.
+                    </p>
+
+                    <a href="/matches"
+                       class="primary-btn"
+                       data-i18n="exploreSkills">
+                        Explore Skills
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+
+    <!-- Language Translation -->
+    <script>
+
+        const translations = {
+
+            en: {
+                dashboard: "Dashboard",
+                explore: "Explore Skills",
+                incoming: "Incoming Requests",
+                logout: "Logout",
+
+                tagline: "TRACK YOUR CONNECTIONS",
+                heading: "My Sent Requests",
+                description: "Check the status of your skill exchange requests.",
+
+                yourMessage: "Your Message",
+                noMessage: "No message provided.",
+
+                requestStatus: "Request Status:",
+                pending: "Pending",
+                accepted: "Accepted",
+                rejected: "Rejected",
+
+                sentOn: "Sent On:",
+
+                noRequests: "No Sent Requests",
+                noRequestsDescription: "You haven't sent any skill exchange requests yet.",
+                exploreSkills: "Explore Skills"
+            },
+
+            kn: {
+                dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                explore: "ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                incoming: "ಸ್ವೀಕರಿಸಿದ ವಿನಂತಿಗಳು",
+                logout: "ಲಾಗ್ ಔಟ್",
+
+                tagline: "ನಿಮ್ಮ ಸಂಪರ್ಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+                heading: "ನಾನು ಕಳುಹಿಸಿದ ವಿನಂತಿಗಳು",
+                description: "ನಿಮ್ಮ ಕೌಶಲ್ಯ ವಿನಿಮಯ ವಿನಂತಿಗಳ ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
+
+                yourMessage: "ನಿಮ್ಮ ಸಂದೇಶ",
+                noMessage: "ಯಾವುದೇ ಸಂದೇಶವನ್ನು ನೀಡಲಾಗಿಲ್ಲ.",
+
+                requestStatus: "ವಿನಂತಿಯ ಸ್ಥಿತಿ:",
+                pending: "ಬಾಕಿ ಇದೆ",
+                accepted: "ಸ್ವೀಕರಿಸಲಾಗಿದೆ",
+                rejected: "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+
+                sentOn: "ಕಳುಹಿಸಿದ ದಿನಾಂಕ:",
+
+                noRequests: "ಕಳುಹಿಸಿದ ವಿನಂತಿಗಳಿಲ್ಲ",
+                noRequestsDescription: "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಕೌಶಲ್ಯ ವಿನಿಮಯ ವಿನಂತಿಗಳನ್ನು ಕಳುಹಿಸಿಲ್ಲ.",
+                exploreSkills: "ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ"
+            },
+
+            hi: {
+                dashboard: "डैशबोर्ड",
+                explore: "कौशल खोजें",
+                incoming: "प्राप्त अनुरोध",
+                logout: "लॉग आउट",
+
+                tagline: "अपने संपर्कों की स्थिति देखें",
+                heading: "मेरे भेजे गए अनुरोध",
+                description: "अपने कौशल विनिमय अनुरोधों की स्थिति देखें।",
+
+                yourMessage: "आपका संदेश",
+                noMessage: "कोई संदेश नहीं दिया गया है।",
+
+                requestStatus: "अनुरोध की स्थिति:",
+                pending: "लंबित",
+                accepted: "स्वीकृत",
+                rejected: "अस्वीकृत",
+
+                sentOn: "भेजने की तारीख:",
+
+                noRequests: "कोई अनुरोध नहीं भेजा गया",
+                noRequestsDescription: "आपने अभी तक कोई कौशल विनिमय अनुरोध नहीं भेजा है।",
+                exploreSkills: "कौशल खोजें"
+            }
+
+        };
+
+
+        const languageSelect = document.getElementById("languageSelect");
+
+
+        function changeLanguage(language) {
+
+            const selectedTranslations =
+                translations[language] || translations.en;
+
+            document.documentElement.lang = language;
+
+
+            // Translate page content
+            document.querySelectorAll("[data-i18n]").forEach(element => {
+
+                const key = element.getAttribute("data-i18n");
+
+                if (selectedTranslations[key]) {
+                    element.textContent = selectedTranslations[key];
+                }
+
+            });
+
+
+            // Translate navigation
+            document.getElementById("dashboardLink").textContent =
+                selectedTranslations.dashboard;
+
+            document.getElementById("exploreLink").textContent =
+                selectedTranslations.explore;
+
+            document.getElementById("incomingLink").textContent =
+                selectedTranslations.incoming;
+
+            document.getElementById("logoutButton").textContent =
+                selectedTranslations.logout;
+
+        }
+
+
+        // Load saved language
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        languageSelect.value = savedLanguage;
+
+        changeLanguage(savedLanguage);
+
+
+        // Save selected language
+        languageSelect.addEventListener("change", function () {
+
+            const selectedLanguage = this.value;
+
+            localStorage.setItem("skillswapLanguage", selectedLanguage);
+
+            changeLanguage(selectedLanguage);
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,585 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .profile-page {
+            min-height: 100vh;
+            background: #f0fdfa;
+            color: #1e293b;
+        }
+
+        .profile-nav {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(15,118,110,0.08);
+        }
+
+        .profile-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #134e4a;
+            text-decoration: none;
+        }
+
+        .profile-logo span {
+            color: #0f766e;
+        }
+
+        .profile-nav-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .profile-nav-links a {
+            color: #134e4a;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .profile-logout {
+            background: #0f766e;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .profile-language {
+            padding: 10px 12px;
+            border: 1px solid #ccfbf1;
+            border-radius: 8px;
+            color: #134e4a;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .profile-container {
+            max-width: 950px;
+            margin: 45px auto;
+            padding: 0 22px 40px;
+        }
+
+        .profile-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .profile-heading .tagline {
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .profile-heading h1 {
+            font-size: 32px;
+            color: #134e4a;
+            margin-bottom: 10px;
+        }
+
+        .profile-heading p {
+            color: #64748b;
+        }
+
+        .profile-card {
+            background: white;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 8px 30px rgba(15,118,110,0.08);
+            border: 1px solid #ccfbf1;
+        }
+
+        .profile-card-header {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 25px;
+            margin-bottom: 28px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-avatar {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            background: #0f766e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-card-header h2 {
+            color: #134e4a;
+            font-size: 21px;
+            margin-bottom: 6px;
+        }
+
+        .profile-card-header p {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .profile-section-title {
+            color: #134e4a;
+            font-size: 17px;
+            margin-bottom: 20px;
+        }
+
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+            gap: 19px;
+        }
+
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .profile-field label {
+            color: #334155;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .profile-field input,
+        .profile-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 13px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 14px;
+            font-family: inherit;
+            color: #334155;
+            background: #ffffff;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .profile-field input:focus,
+        .profile-field textarea:focus {
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15,118,110,0.12);
+        }
+
+        .profile-field input[readonly] {
+            background: #f1f5f9;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .profile-field textarea {
+            min-height: 105px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        .profile-hint {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .profile-message {
+            padding: 13px 15px;
+            border-radius: 8px;
+            background: #ccfbf1;
+            color: #115e59;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .profile-save {
+            margin-top: 8px;
+            background: #0f766e;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 14px 24px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .profile-save:hover {
+            background: #134e4a;
+            transform: translateY(-2px);
+        }
+
+        .profile-footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        @media(max-width:600px) {
+            .profile-nav {
+                padding: 15px 18px;
+            }
+
+            .profile-nav-links {
+                gap: 12px;
+            }
+
+            .profile-container {
+                margin-top: 30px;
+                padding: 0 15px 30px;
+            }
+
+            .profile-card {
+                padding: 22px 17px;
+            }
+
+            .profile-heading h1 {
+                font-size: 26px;
+            }
+
+            .profile-card-header h2 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body class="profile-page">
+
+    <nav class="profile-nav">
+
+        <a href="/dashboard" class="profile-logo">
+            Skill<span>Swap.</span>
+        </a>
+
+        <div class="profile-nav-links">
+
+            <a href="/dashboard" id="profileNavDashboard">
+                Dashboard
+            </a>
+
+            <select id="profileLanguageSelect"
+                    class="profile-language"
+                    aria-label="Select language">
+
+                <option value="en">🇬🇧 English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+
+            </select>
+
+            <form action="/logout" method="POST">
+                <button type="submit" class="profile-logout">
+                    <span id="profileLogout">Logout</span>
+                </button>
+            </form>
+
+        </div>
+    </nav>
+
+    <main class="profile-container">
+
+        <section class="profile-heading">
+
+            <p class="tagline" id="profileTagline">
+                MANAGE YOUR ACCOUNT
+            </p>
+
+            <h1 id="profileHeading">My Profile</h1>
+
+            <p id="profileDescription">
+                Keep your information and learning interests up to date.
+            </p>
+
+        </section>
+
+        <section class="profile-card">
+
+            <div class="profile-card-header">
+
+                <div class="profile-avatar">
+                    {{ user.name[0]|upper }}
+                </div>
+
+                <div>
+                    <h2>{{ user.name }}</h2>
+                    <p id="profileAccount">SkillSwap Student Account</p>
+                </div>
+
+            </div>
+
+            {% if updated %}
+                <div class="profile-message">
+                    <strong id="successText">Success!</strong>
+                    <span id="updatedText">Profile updated successfully.</span>
+                </div>
+            {% endif %}
+
+            {% if message %}
+                <div class="profile-message" id="serverMessage">
+                    {{ message }}
+                </div>
+            {% endif %}
+
+            <h3 class="profile-section-title" id="personalInfo">
+                Personal Information
+            </h3>
+
+            <form action="/profile" method="POST" class="profile-form">
+
+                <div class="profile-field">
+
+                    <label for="name" id="fullNameLabel">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value="{{ user.name }}"
+                        placeholder="Enter your full name"
+                        required
+                    >
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label for="email" id="emailLabel">
+                        Email Address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        value="{{ user.email }}"
+                        readonly
+                    >
+
+                    <span class="profile-hint" id="emailHint">
+                        Your registered email address cannot be changed here.
+                    </span>
+
+                </div>
+
+                <h3 class="profile-section-title" id="learningInterests">
+                    My Learning Interests
+                </h3>
+
+                <div class="profile-field">
+
+                    <label for="teach" id="teachLabel">
+                        Skills I Can Teach
+                    </label>
+
+                    <textarea
+                        id="teach"
+                        name="teach"
+                        placeholder="Example: Python, Drawing, Web Development"
+                        required
+                    >{{ user.teach }}</textarea>
+
+                    <span class="profile-hint" id="teachHint">
+                        Add the skills you are comfortable teaching other students.
+                    </span>
+
+                </div>
+
+                <div class="profile-field">
+
+                    <label for="learn" id="learnLabel">
+                        Skills I Want to Learn
+                    </label>
+
+                    <textarea
+                        id="learn"
+                        name="learn"
+                        placeholder="Example: Java, Photography, UI Design"
+                        required
+                    >{{ user.learn }}</textarea>
+
+                    <span class="profile-hint" id="learnHint">
+                        Add the skills you would like to learn from others.
+                    </span>
+
+                </div>
+
+                <button type="submit" class="profile-save">
+                    <span id="saveChanges">Save Changes</span>
+                </button>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <footer class="profile-footer" id="profileFooter">
+        SkillSwap © 2026 | Learn • Teach • Connect
+    </footer>
+
+    <!-- Language Translation Script -->
+    <script>
+
+        const profileTranslations = {
+
+            en: {
+                profileNavDashboard: "Dashboard",
+                profileLogout: "Logout",
+                profileTagline: "MANAGE YOUR ACCOUNT",
+                profileHeading: "My Profile",
+                profileDescription: "Keep your information and learning interests up to date.",
+                profileAccount: "SkillSwap Student Account",
+                successText: "Success!",
+                updatedText: "Profile updated successfully.",
+                personalInfo: "Personal Information",
+                fullNameLabel: "Full Name",
+                emailLabel: "Email Address",
+                emailHint: "Your registered email address cannot be changed here.",
+                learningInterests: "My Learning Interests",
+                teachLabel: "Skills I Can Teach",
+                teachHint: "Add the skills you are comfortable teaching other students.",
+                learnLabel: "Skills I Want to Learn",
+                learnHint: "Add the skills you would like to learn from others.",
+                saveChanges: "Save Changes",
+                namePlaceholder: "Enter your full name",
+                teachPlaceholder: "Example: Python, Drawing, Web Development",
+                learnPlaceholder: "Example: Java, Photography, UI Design",
+                profileFooter: "SkillSwap © 2026 | Learn • Teach • Connect"
+            },
+
+            kn: {
+                profileNavDashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                profileLogout: "ಲಾಗ್ ಔಟ್",
+                profileTagline: "ನಿಮ್ಮ ಖಾತೆಯನ್ನು ನಿರ್ವಹಿಸಿ",
+                profileHeading: "ನನ್ನ ಪ್ರೊಫೈಲ್",
+                profileDescription: "ನಿಮ್ಮ ಮಾಹಿತಿ ಮತ್ತು ಕಲಿಕೆಯ ಆಸಕ್ತಿಗಳನ್ನು ನವೀಕರಿಸಿ.",
+                profileAccount: "SkillSwap ವಿದ್ಯಾರ್ಥಿ ಖಾತೆ",
+                successText: "ಯಶಸ್ಸು!",
+                updatedText: "ಪ್ರೊಫೈಲ್ ಯಶಸ್ವಿಯಾಗಿ ನವೀಕರಿಸಲಾಗಿದೆ.",
+                personalInfo: "ವೈಯಕ್ತಿಕ ಮಾಹಿತಿ",
+                fullNameLabel: "ಪೂರ್ಣ ಹೆಸರು",
+                emailLabel: "ಇಮೇಲ್ ವಿಳಾಸ",
+                emailHint: "ನಿಮ್ಮ ನೋಂದಾಯಿತ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಇಲ್ಲಿ ಬದಲಾಯಿಸಲಾಗುವುದಿಲ್ಲ.",
+                learningInterests: "ನನ್ನ ಕಲಿಕೆಯ ಆಸಕ್ತಿಗಳು",
+                teachLabel: "ನಾನು ಕಲಿಸಬಹುದಾದ ಕೌಶಲ್ಯಗಳು",
+                teachHint: "ಇತರ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಕಲಿಸಬಹುದಾದ ಕೌಶಲ್ಯಗಳನ್ನು ಸೇರಿಸಿ.",
+                learnLabel: "ನಾನು ಕಲಿಯಲು ಬಯಸುವ ಕೌಶಲ್ಯಗಳು",
+                learnHint: "ನೀವು ಇತರರಿಂದ ಕಲಿಯಲು ಬಯಸುವ ಕೌಶಲ್ಯಗಳನ್ನು ಸೇರಿಸಿ.",
+                saveChanges: "ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ",
+                namePlaceholder: "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+                teachPlaceholder: "ಉದಾಹರಣೆ: Python, Drawing, Web Development",
+                learnPlaceholder: "ಉದಾಹರಣೆ: Java, Photography, UI Design",
+                profileFooter: "SkillSwap © 2026 | ಕಲಿಯಿರಿ • ಕಲಿಸಿರಿ • ಸಂಪರ್ಕಿಸಿ"
+            },
+
+            hi: {
+                profileNavDashboard: "डैशबोर्ड",
+                profileLogout: "लॉग आउट",
+                profileTagline: "अपना खाता प्रबंधित करें",
+                profileHeading: "मेरी प्रोफ़ाइल",
+                profileDescription: "अपनी जानकारी और सीखने की रुचियों को अपडेट रखें।",
+                profileAccount: "SkillSwap विद्यार्थी खाता",
+                successText: "सफलता!",
+                updatedText: "प्रोफ़ाइल सफलतापूर्वक अपडेट की गई।",
+                personalInfo: "व्यक्तिगत जानकारी",
+                fullNameLabel: "पूरा नाम",
+                emailLabel: "ईमेल पता",
+                emailHint: "आपका पंजीकृत ईमेल पता यहाँ नहीं बदला जा सकता।",
+                learningInterests: "मेरी सीखने की रुचियाँ",
+                teachLabel: "वे कौशल जो मैं सिखा सकता/सकती हूँ",
+                teachHint: "वे कौशल जोड़ें जिन्हें आप अन्य विद्यार्थियों को सिखा सकते हैं।",
+                learnLabel: "वे कौशल जिन्हें मैं सीखना चाहता/चाहती हूँ",
+                learnHint: "वे कौशल जोड़ें जिन्हें आप दूसरों से सीखना चाहते हैं।",
+                saveChanges: "बदलाव सहेजें",
+                namePlaceholder: "अपना पूरा नाम दर्ज करें",
+                teachPlaceholder: "उदाहरण: Python, Drawing, Web Development",
+                learnPlaceholder: "उदाहरण: Java, Photography, UI Design",
+                profileFooter: "SkillSwap © 2026 | सीखें • सिखाएँ • जुड़ें"
+            }
+
+        };
+
+
+        // Apply selected language
+        function applyProfileLanguage(language) {
+
+            const selected =
+                profileTranslations[language] || profileTranslations.en;
+
+            Object.keys(selected).forEach(function(id) {
+
+                const element = document.getElementById(id);
+
+                if (element) {
+                    element.textContent = selected[id];
+                }
+
+            });
+
+            document.getElementById("name").placeholder =
+                selected.namePlaceholder;
+
+            document.getElementById("teach").placeholder =
+                selected.teachPlaceholder;
+
+            document.getElementById("learn").placeholder =
+                selected.learnPlaceholder;
+
+            document.documentElement.lang = language;
+
+        }
+
+
+        // Read saved language from Dashboard
+        const profileLanguageSelect =
+            document.getElementById("profileLanguageSelect");
+
+        const savedProfileLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        profileLanguageSelect.value = savedProfileLanguage;
+
+        applyProfileLanguage(savedProfileLanguage);
+
+
+        // Save language when changed on Profile page
+        profileLanguageSelect.addEventListener("change", function() {
+
+            const selectedLanguage = this.value;
+
+            localStorage.setItem(
+                "skillswapLanguage",
+                selectedLanguage
+            );
+
+            applyProfileLanguage(selectedLanguage);
+
+        });
+
+    </script>
+
+</body>
+</html>

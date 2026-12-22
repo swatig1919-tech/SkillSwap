@@ -1,0 +1,312 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f7f7;
+        }
+
+        .chat-container {
+            max-width: 850px;
+            margin: 35px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #087f80;
+            color: white;
+            padding: 20px;
+        }
+
+        .chat-header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .chat-header h2 {
+            margin-bottom: 5px;
+        }
+
+        .language-container {
+            text-align: right;
+            margin-bottom: 12px;
+        }
+
+        .language-container select {
+            padding: 8px 12px;
+            border: 1px solid #087f80;
+            border-radius: 6px;
+            background: white;
+            color: #087f80;
+            cursor: pointer;
+        }
+
+        .chat-messages {
+            padding: 25px;
+            min-height: 350px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 16px;
+            margin: 12px 0;
+            border-radius: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .sent {
+            background: #d5f3ee;
+            margin-left: auto;
+        }
+
+        .received {
+            background: #edf0f2;
+            margin-right: auto;
+        }
+
+        .message small {
+            display: block;
+            margin-top: 7px;
+            color: #657575;
+            font-size: 11px;
+        }
+
+        .chat-form {
+            display: flex;
+            gap: 10px;
+            padding: 18px;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-form input {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .chat-form button {
+            background: #087f80;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .empty-chat {
+            text-align: center;
+            color: #777;
+            padding: 100px 10px;
+        }
+
+        @media (max-width: 600px) {
+            .chat-container {
+                margin: 15px;
+            }
+
+            .message {
+                max-width: 85%;
+            }
+
+            .chat-form {
+                padding: 12px;
+            }
+
+            .chat-form button {
+                padding: 12px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="chat-header">
+
+        <div class="language-container">
+            <select id="languageSelect" onchange="changeLanguage()">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+        </div>
+
+        <a href="{{ url_for('my_connections') }}"
+           data-translate="back">
+            ← Back to Connections
+        </a>
+
+        <h2>{{ chat_user['name'] }}</h2>
+
+        <p data-translate="conversation">
+            SkillSwap Conversation
+        </p>
+
+    </div>
+
+    <div class="chat-messages">
+
+        {% if messages %}
+
+            {% for msg in messages %}
+
+                <div class="message
+                    {% if msg['sender_id'] == current_user_id %}
+                        sent
+                    {% else %}
+                        received
+                    {% endif %}">
+
+                    <p>{{ msg['message'] }}</p>
+
+                    <small>{{ msg['created_at'] }}</small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-chat">
+
+                <h3 data-translate="start">
+                    Start a Conversation!
+                </h3>
+
+                <p data-translate="firstMessage">
+                    Send your first message and begin learning together.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <form class="chat-form"
+          method="POST"
+          action="{{ url_for('chat', student_id=chat_user['id']) }}">
+
+        <input
+            type="text"
+            name="message"
+            id="messageInput"
+            placeholder="Type your message..."
+            data-translate-placeholder="placeholder"
+            maxlength="2000"
+            required
+        >
+
+        <button type="submit" data-translate="send">
+            Send
+        </button>
+
+    </form>
+
+</div>
+
+<script>
+
+    const translations = {
+
+        en: {
+            back: "← Back to Connections",
+            conversation: "SkillSwap Conversation",
+            start: "Start a Conversation!",
+            firstMessage: "Send your first message and begin learning together.",
+            placeholder: "Type your message...",
+            send: "Send"
+        },
+
+        kn: {
+            back: "← ಸಂಪರ್ಕಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+            conversation: "ಸ್ಕಿಲ್‌ಸ್ವಾಪ್ ಸಂಭಾಷಣೆ",
+            start: "ಸಂಭಾಷಣೆಯನ್ನು ಪ್ರಾರಂಭಿಸಿ!",
+            firstMessage: "ನಿಮ್ಮ ಮೊದಲ ಸಂದೇಶವನ್ನು ಕಳುಹಿಸಿ ಮತ್ತು ಒಟ್ಟಿಗೆ ಕಲಿಯಲು ಪ್ರಾರಂಭಿಸಿ.",
+            placeholder: "ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಟೈಪ್ ಮಾಡಿ...",
+            send: "ಕಳುಹಿಸಿ"
+        },
+
+        hi: {
+            back: "← कनेक्शन पर वापस जाएँ",
+            conversation: "स्किलस्वैप बातचीत",
+            start: "बातचीत शुरू करें!",
+            firstMessage: "अपना पहला संदेश भेजें और साथ में सीखना शुरू करें।",
+            placeholder: "अपना संदेश लिखें...",
+            send: "भेजें"
+        }
+
+    };
+
+    function applyLanguage(language) {
+
+        const selected = translations[language] || translations.en;
+
+        document.querySelectorAll("[data-translate]").forEach(element => {
+
+            const key = element.getAttribute("data-translate");
+
+            if (selected[key]) {
+                element.textContent = selected[key];
+            }
+
+        });
+
+        document.querySelectorAll("[data-translate-placeholder]").forEach(element => {
+
+            const key = element.getAttribute("data-translate-placeholder");
+
+            if (selected[key]) {
+                element.placeholder = selected[key];
+            }
+
+        });
+
+        document.documentElement.lang = language;
+
+    }
+
+    function changeLanguage() {
+
+        const language = document.getElementById("languageSelect").value;
+
+        localStorage.setItem("skillswapLanguage", language);
+
+        applyLanguage(language);
+
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        document.getElementById("languageSelect").value = savedLanguage;
+
+        applyLanguage(savedLanguage);
+
+    });
+
+</script>
+
+</body>
+</html>

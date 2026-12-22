@@ -1,0 +1,759 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Connections | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0fdfa;
+            color: #1e293b;
+        }
+
+        .connections-nav {
+            background: white;
+            padding: 15px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(15,118,110,0.08);
+            gap: 12px;
+        }
+
+        .connections-logo {
+            font-size: 23px;
+            font-weight: 800;
+            color: #134e4a;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .connections-logo span { color: #0f766e; }
+
+        .connections-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .connections-nav-right select {
+            padding: 8px 9px;
+            border: 1px solid #ccfbf1;
+            border-radius: 6px;
+            color: #134e4a;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .back-dashboard {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            white-space: nowrap;
+            padding: 9px 12px;
+            border: 1px solid #ccfbf1;
+            border-radius: 7px;
+            background: #f0fdfa;
+            display: inline-block;
+            transition: 0.2s;
+        }
+
+        .back-dashboard:hover { background: #ccfbf1; }
+
+        .connections-container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .connections-heading { margin-bottom: 20px; }
+
+        .connections-heading h1 {
+            color: #134e4a;
+            font-size: 26px;
+            margin: 0 0 8px;
+        }
+
+        .connections-heading p {
+            color: #64748b;
+            font-size: 14px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .connections-count {
+            display: inline-block;
+            background: #ccfbf1;
+            color: #115e59;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        .connections-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .connection-card {
+            background: white;
+            padding: 15px 18px;
+            border-radius: 10px;
+            border: 1px solid #ccfbf1;
+            box-shadow: 0 2px 8px rgba(15,118,110,0.05);
+        }
+
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .student-avatar {
+            width: 42px;
+            height: 42px;
+            min-width: 42px;
+            border-radius: 50%;
+            background: #0f766e;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .student-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .student-details h3 {
+            color: #134e4a;
+            font-size: 16px;
+            margin: 0 0 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .student-details p {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .connection-status {
+            display: inline-block;
+            background: #ccfbf1;
+            color: #115e59;
+            padding: 4px 9px;
+            border-radius: 15px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .skills-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .skill-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .skill-group h4 {
+            color: #134e4a;
+            font-size: 12px;
+            margin: 0 0 5px;
+        }
+
+        .skill-group p {
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            padding: 8px 10px;
+            border-radius: 7px;
+            color: #475569;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        /* Teacher rating section */
+        .teacher-performance {
+            background: #f0fdfa;
+            border: 1px solid #ccfbf1;
+            border-radius: 9px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .teacher-performance h4 {
+            color: #134e4a;
+            font-size: 13px;
+            margin: 0 0 9px;
+        }
+
+        .rating-details {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-bottom: 9px;
+        }
+
+        .rating-number {
+            font-size: 20px;
+            font-weight: 800;
+            color: #134e4a;
+        }
+
+        .rating-stars {
+            color: #e5a000;
+            font-size: 18px;
+            letter-spacing: 1px;
+        }
+
+        .rating-count {
+            color: #64748b;
+            font-size: 11px;
+        }
+
+        .teacher-badge {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .good-badge {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .better-badge {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .best-badge {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .no-rating {
+            color: #64748b;
+            font-size: 12px;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .connection-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding-top: 10px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .message-btn,
+        .schedule-btn {
+            display: inline-block;
+            padding: 8px 13px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .message-btn {
+            background: #0f766e;
+            color: white;
+        }
+
+        .schedule-btn {
+            background: #ccfbf1;
+            color: #115e59;
+        }
+
+        .message-btn:hover { background: #134e4a; }
+        .schedule-btn:hover { background: #99f6e4; }
+
+        .connections-empty {
+            background: white;
+            padding: 35px 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #ccfbf1;
+        }
+
+        .empty-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .connections-empty h2 {
+            color: #134e4a;
+            font-size: 20px;
+            margin: 0 0 10px;
+        }
+
+        .connections-empty p {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .explore-button {
+            display: inline-block;
+            background: #0f766e;
+            color: white;
+            padding: 10px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .connections-footer {
+            text-align: center;
+            padding: 15px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media(max-width: 550px) {
+            .connections-nav {
+                padding: 12px;
+                gap: 6px;
+            }
+
+            .connections-logo { font-size: 19px; }
+
+            .connections-nav-right { gap: 6px; }
+
+            .connections-nav-right select {
+                padding: 7px 5px;
+                font-size: 11px;
+            }
+
+            .back-dashboard {
+                font-size: 11px;
+                padding: 8px 6px;
+            }
+
+            .connections-container {
+                margin-top: 22px;
+                padding: 0 13px;
+            }
+
+            .connections-heading h1 { font-size: 23px; }
+
+            .skill-group { min-width: 100%; }
+        }
+
+        @media(max-width: 360px) {
+            .connections-logo { font-size: 17px; }
+
+            .connections-nav {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .back-dashboard {
+                font-size: 10px;
+                padding: 7px 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="connections-nav">
+
+        <a href="/" class="connections-logo">
+            Skill<span>Swap.</span>
+        </a>
+
+        <div class="connections-nav-right">
+
+            <select id="languageSelect" aria-label="Select language">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="back-dashboard"
+               id="backDashboard"
+               data-i18n="backDashboard">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+    <main class="connections-container">
+
+        <section class="connections-heading">
+
+            <h1 data-i18n="heading">My Connections 👥</h1>
+
+            <p data-i18n="description">
+                Meet students, exchange knowledge and grow together.
+            </p>
+
+            {% if connections %}
+                <span class="connections-count">
+                    {{ connections|length }}
+                    <span data-i18n="connectedStudents">
+                        Connected Students
+                    </span>
+                </span>
+            {% endif %}
+
+        </section>
+
+        {% if connections %}
+
+            <section class="connections-list">
+
+                {% for student in connections %}
+
+                    {% set stats = student["teacher_stats"] %}
+                    {% set average = stats["average_rating"]|float %}
+                    {% set total = stats["total_ratings"]|int %}
+
+                    <div class="connection-card">
+
+                        <div class="student-info">
+
+                            <div class="student-avatar">
+                                {{ student["name"][0]|upper }}
+                            </div>
+
+                            <div class="student-details">
+                                <h3>{{ student["name"] }}</h3>
+                                <p>{{ student["email"] }}</p>
+                            </div>
+
+                            <span class="connection-status"
+                                  data-i18n="connected">
+                                ✓ Connected
+                            </span>
+
+                        </div>
+
+                        <div class="skills-section">
+
+                            <div class="skill-group">
+                                <h4 data-i18n="teachSkills">
+                                    🎓 Skills They Can Teach
+                                </h4>
+
+                                <p>
+                                    {% if student["teach"] %}
+                                        {{ student["teach"] }}
+                                    {% else %}
+                                        <span data-i18n="notSpecified">
+                                            Not specified yet
+                                        </span>
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            <div class="skill-group">
+                                <h4 data-i18n="learnSkills">
+                                    🚀 Skills They Want to Learn
+                                </h4>
+
+                                <p>
+                                    {% if student["learn"] %}
+                                        {{ student["learn"] }}
+                                    {% else %}
+                                        <span data-i18n="notSpecified">
+                                            Not specified yet
+                                        </span>
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <!-- Teacher Performance -->
+                        <div class="teacher-performance">
+
+                            <h4 data-i18n="teacherPerformance">
+                                🏆 Teacher Performance
+                            </h4>
+
+                            {% if total > 0 %}
+
+                                <div class="rating-details">
+
+                                    <span class="rating-number">
+                                        {{ "%.1f"|format(average) }}/5
+                                    </span>
+
+                                    <span class="rating-stars">
+                                        {% for star in range(1, 6) %}
+                                            {% if star <= average|round(0, 'floor')|int %}
+                                                ★
+                                            {% else %}
+                                                ☆
+                                            {% endif %}
+                                        {% endfor %}
+                                    </span>
+
+                                    <span class="rating-count">
+                                        {{ total }}
+                                        <span data-i18n="ratings">
+                                            ratings
+                                        </span>
+                                    </span>
+
+                                </div>
+
+                                {% if stats["badge"] == "Best Teacher" %}
+
+                                    <span class="teacher-badge best-badge"
+                                          data-i18n="bestTeacher">
+                                        🥇 Best Teacher
+                                    </span>
+
+                                {% elif stats["badge"] == "Better Teacher" %}
+
+                                    <span class="teacher-badge better-badge"
+                                          data-i18n="betterTeacher">
+                                        🥈 Better Teacher
+                                    </span>
+
+                                {% elif stats["badge"] == "Good Teacher" %}
+
+                                    <span class="teacher-badge good-badge"
+                                          data-i18n="goodTeacher">
+                                        🏅 Good Teacher
+                                    </span>
+
+                                {% else %}
+
+                                    <p class="no-rating"
+                                       data-i18n="badgePending">
+                                        Keep teaching! You need at least 3 ratings to earn a teacher badge.
+                                    </p>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <p class="no-rating"
+                                   data-i18n="noRatings">
+                                    No ratings yet. Complete a teaching session to receive your first rating.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="connection-actions">
+
+                            <a href="{{ url_for('chat', student_id=student['id']) }}"
+                               class="message-btn"
+                               data-i18n="message">
+                                💬 Message
+                            </a>
+
+                            <a href="{{ url_for('schedule_session', student_id=student['id']) }}"
+                               class="schedule-btn"
+                               data-i18n="schedule">
+                                📅 Schedule Session
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+        {% else %}
+
+            <section class="connections-empty">
+
+                <div class="empty-icon">👥</div>
+
+                <h2 data-i18n="emptyHeading">
+                    No Connections Yet!
+                </h2>
+
+                <p data-i18n="emptyDescription">
+                    Explore available students and start exchanging skills.
+                </p>
+
+                <a href="/matches"
+                   class="explore-button"
+                   data-i18n="explore">
+                    Explore Skills →
+                </a>
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+    <footer class="connections-footer">
+        SkillSwap © 2026 |
+        <span data-i18n="footer">Learn • Teach • Connect</span>
+    </footer>
+
+    <script>
+
+        const translations = {
+
+            en: {
+                backDashboard: "← Back to Dashboard",
+                heading: "My Connections 👥",
+                description: "Meet students, exchange knowledge and grow together.",
+                connectedStudents: "Connected Students",
+                connected: "✓ Connected",
+                teachSkills: "🎓 Skills They Can Teach",
+                learnSkills: "🚀 Skills They Want to Learn",
+                notSpecified: "Not specified yet",
+                teacherPerformance: "🏆 Teacher Performance",
+                ratings: "ratings",
+                goodTeacher: "🏅 Good Teacher",
+                betterTeacher: "🥈 Better Teacher",
+                bestTeacher: "🥇 Best Teacher",
+                badgePending: "Keep teaching! You need at least 3 ratings to earn a teacher badge.",
+                noRatings: "No ratings yet. Complete a teaching session to receive your first rating.",
+                message: "💬 Message",
+                schedule: "📅 Schedule Session",
+                emptyHeading: "No Connections Yet!",
+                emptyDescription: "Explore available students and start exchanging skills.",
+                explore: "Explore Skills →",
+                footer: "Learn • Teach • Connect"
+            },
+
+            kn: {
+                backDashboard: "← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+                heading: "ನನ್ನ ಸಂಪರ್ಕಗಳು 👥",
+                description: "ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಭೇಟಿ ಮಾಡಿ, ಜ್ಞಾನವನ್ನು ವಿನಿಮಯ ಮಾಡಿಕೊಳ್ಳಿ ಮತ್ತು ಒಟ್ಟಿಗೆ ಬೆಳೆಯಿರಿ.",
+                connectedStudents: "ಸಂಪರ್ಕ ಹೊಂದಿದ ವಿದ್ಯಾರ್ಥಿಗಳು",
+                connected: "✓ ಸಂಪರ್ಕ ಹೊಂದಲಾಗಿದೆ",
+                teachSkills: "🎓 ಅವರು ಕಲಿಸಬಹುದಾದ ಕೌಶಲ್ಯಗಳು",
+                learnSkills: "🚀 ಅವರು ಕಲಿಯಲು ಬಯಸುವ ಕೌಶಲ್ಯಗಳು",
+                notSpecified: "ಇನ್ನೂ ನಮೂದಿಸಿಲ್ಲ",
+                teacherPerformance: "🏆 ಶಿಕ್ಷಕರ ಸಾಧನೆ",
+                ratings: "ರೇಟಿಂಗ್‌ಗಳು",
+                goodTeacher: "🏅 ಉತ್ತಮ ಶಿಕ್ಷಕ",
+                betterTeacher: "🥈 ಇನ್ನೂ ಉತ್ತಮ ಶಿಕ್ಷಕ",
+                bestTeacher: "🥇 ಅತ್ಯುತ್ತಮ ಶಿಕ್ಷಕ",
+                badgePending: "ಮುಂದುವರಿಸಿ! ಶಿಕ್ಷಕರ ಬ್ಯಾಡ್ಜ್ ಪಡೆಯಲು ಕನಿಷ್ಠ 3 ರೇಟಿಂಗ್‌ಗಳು ಬೇಕು.",
+                noRatings: "ಇನ್ನೂ ರೇಟಿಂಗ್‌ಗಳಿಲ್ಲ. ಮೊದಲ ರೇಟಿಂಗ್ ಪಡೆಯಲು ಬೋಧನಾ ಅಧಿವೇಶನವನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ.",
+                message: "💬 ಸಂದೇಶ",
+                schedule: "📅 ಅಧಿವೇಶನ ನಿಗದಿಪಡಿಸಿ",
+                emptyHeading: "ಇನ್ನೂ ಯಾವುದೇ ಸಂಪರ್ಕಗಳಿಲ್ಲ!",
+                emptyDescription: "ಲಭ್ಯವಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಅನ್ವೇಷಿಸಿ ಮತ್ತು ಕೌಶಲ್ಯ ವಿನಿಮಯವನ್ನು ಪ್ರಾರಂಭಿಸಿ.",
+                explore: "ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ →",
+                footer: "ಕಲಿಯಿರಿ • ಕಲಿಸಿರಿ • ಸಂಪರ್ಕಿಸಿರಿ"
+            },
+
+            hi: {
+                backDashboard: "← डैशबोर्ड पर वापस जाएं",
+                heading: "मेरे संपर्क 👥",
+                description: "विद्यार्थियों से मिलें, ज्ञान का आदान-प्रदान करें और साथ मिलकर आगे बढ़ें।",
+                connectedStudents: "जुड़े हुए विद्यार्थी",
+                connected: "✓ जुड़ा हुआ",
+                teachSkills: "🎓 वे कौशल जो वे सिखा सकते हैं",
+                learnSkills: "🚀 वे कौशल जिन्हें वे सीखना चाहते हैं",
+                notSpecified: "अभी तक निर्दिष्ट नहीं",
+                teacherPerformance: "🏆 शिक्षक का प्रदर्शन",
+                ratings: "रेटिंग",
+                goodTeacher: "🏅 अच्छे शिक्षक",
+                betterTeacher: "🥈 बेहतर शिक्षक",
+                bestTeacher: "🥇 सर्वश्रेष्ठ शिक्षक",
+                badgePending: "शिक्षण जारी रखें! शिक्षक बैज पाने के लिए कम से कम 3 रेटिंग आवश्यक हैं।",
+                noRatings: "अभी कोई रेटिंग नहीं है। पहली रेटिंग पाने के लिए शिक्षण सत्र पूरा करें।",
+                message: "💬 संदेश",
+                schedule: "📅 सत्र निर्धारित करें",
+                emptyHeading: "अभी कोई संपर्क नहीं है!",
+                emptyDescription: "उपलब्ध विद्यार्थियों को खोजें और कौशल का आदान-प्रदान शुरू करें।",
+                explore: "कौशल खोजें →",
+                footer: "सीखें • सिखाएं • जुड़ें"
+            }
+
+        };
+
+        const languageSelect =
+            document.getElementById("languageSelect");
+
+        function changeLanguage(language) {
+
+            const selectedTranslations =
+                translations[language] || translations.en;
+
+            document.documentElement.lang = language;
+
+            document.querySelectorAll("[data-i18n]").forEach(element => {
+
+                const key = element.getAttribute("data-i18n");
+
+                if (selectedTranslations[key]) {
+                    element.textContent = selectedTranslations[key];
+                }
+
+            });
+
+        }
+
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        languageSelect.value = savedLanguage;
+        changeLanguage(savedLanguage);
+
+        languageSelect.addEventListener("change", function () {
+
+            const selectedLanguage = this.value;
+
+            localStorage.setItem("skillswapLanguage", selectedLanguage);
+
+            changeLanguage(selectedLanguage);
+
+        });
+
+    </script>
+
+</body>
+</html>

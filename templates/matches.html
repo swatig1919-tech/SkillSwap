@@ -1,0 +1,912 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Skills | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .skill-explorer {
+            margin: 30px 0;
+        }
+
+        .explorer-title {
+            margin-bottom: 18px;
+            color: #174c4c;
+        }
+
+        .skill-search {
+            width: 100%;
+            max-width: 550px;
+            padding: 13px 16px;
+            border: 1px solid #cbdedb;
+            border-radius: 10px;
+            font-size: 15px;
+            margin-bottom: 25px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .skill-search:focus {
+            border-color: #269b91;
+            box-shadow: 0 0 0 3px rgba(38,155,145,0.12);
+        }
+
+        .skill-category {
+            margin-bottom: 25px;
+        }
+
+        .skill-category h3 {
+            color: #245b58;
+            margin-bottom: 13px;
+            font-size: 18px;
+        }
+
+        .skill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .skill-chip {
+            display: inline-block;
+            padding: 11px 17px;
+            border: 1px solid #c8e1dd;
+            border-radius: 25px;
+            background: #ffffff;
+            color: #24645e;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .skill-chip:hover {
+            background: #dff3ef;
+            border-color: #269b91;
+            transform: translateY(-2px);
+        }
+
+        .skill-chip.active {
+            background: #246e67;
+            color: white;
+            border-color: #246e67;
+        }
+
+        .section-divider {
+            margin: 35px 0;
+            border: none;
+            border-top: 1px solid #dce9e6;
+        }
+
+        .section-heading {
+            color: #174c4c;
+            margin-bottom: 20px;
+        }
+
+        .discovery-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            border: 1px solid #dce9e6;
+            margin-bottom: 16px;
+        }
+
+        .discovery-card h3 {
+            color: #245b58;
+            margin: 8px 0;
+        }
+
+        .discovery-card p {
+            margin: 7px 0;
+            color: #566b69;
+        }
+
+        .skill-label {
+            font-weight: bold;
+            color: #246e67;
+        }
+
+        .no-students {
+            padding: 25px;
+            text-align: center;
+            background: white;
+            border-radius: 12px;
+            color: #607673;
+        }
+
+        .category-empty {
+            display: none;
+        }
+
+        @media(max-width: 600px) {
+            .skill-list {
+                gap: 8px;
+            }
+
+            .skill-chip {
+                padding: 9px 12px;
+            }
+        }
+    </style>
+</head>
+
+
+<body class="dashboard-page" data-selected-skill="{{ selected_skill|e }}"></body>
+
+    <!-- Navigation -->
+    <nav class="dashboard-nav">
+
+        <a href="/" class="auth-logo">
+            Skill<span>Swap.</span>
+        </a>
+
+        <div class="match-nav-links">
+
+            <select id="languageSelect"
+                    aria-label="Select language"
+                    class="language-select">
+
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+
+            </select>
+
+            <a href="/dashboard" id="dashboardLink">Dashboard</a>
+
+            <form action="/logout" method="POST">
+                <button type="submit"
+                        class="logout-btn"
+                        id="logoutButton">
+                    Logout
+                </button>
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <main class="matches-container">
+
+        <!-- Status Messages -->
+        {% if request.args.get('status') == 'sent' %}
+            <p class="success-message" data-i18n="requestSent">
+                Your skill swap request was sent successfully!
+            </p>
+
+        {% elif request.args.get('status') == 'duplicate' %}
+            <p class="error-message" data-i18n="duplicateRequest">
+                You have already sent a request to this student.
+            </p>
+
+        {% elif request.args.get('status') == 'invalid' %}
+            <p class="error-message" data-i18n="invalidRequest">
+                Invalid request.
+            </p>
+
+        {% elif request.args.get('status') == 'message_error' %}
+            <p class="error-message" data-i18n="messageError">
+                Your message must be under 500 characters.
+            </p>
+        {% endif %}
+
+
+        <!-- Page Heading -->
+        <section class="matches-heading">
+
+            <p class="tagline" data-i18n="tagline">
+                CONNECT AND LEARN TOGETHER
+            </p>
+
+            <h1 data-i18n="heading">
+                Explore Skills
+            </h1>
+
+            <p data-i18n="description">
+                Discover new skills, find learning partners and
+                exchange knowledge with other students.
+            </p>
+
+        </section>
+
+
+        <!-- SKILL CATALOGUE -->
+        <section class="skill-explorer">
+
+            <h2 class="explorer-title" data-i18n="catalogueTitle">
+                Explore Different Skills
+            </h2>
+
+            <p data-i18n="catalogueDescription">
+                Choose a skill to discover students who can teach it.
+            </p>
+
+            <input
+                type="text"
+                id="skillSearch"
+                class="skill-search"
+                placeholder="Search for a skill..."
+                data-i18n-placeholder="searchPlaceholder"
+                autocomplete="off"
+            >
+
+
+            <!-- PROGRAMMING -->
+            <div class="skill-category">
+
+                <h3 data-i18n="programming">💻 Programming</h3>
+
+                <div class="skill-list">
+
+                    {% for skill in [
+                        'Python', 'Java', 'C', 'C++',
+                        'JavaScript', 'SQL', 'Data Structures',
+                        'HTML', 'CSS'
+                    ] %}
+
+                    <a class="skill-chip"
+                       data-skill="{{ skill }}"
+                       href="{{ url_for('matches', skill=skill) }}">
+                        {{ skill }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- WEB DEVELOPMENT -->
+            <div class="skill-category">
+
+                <h3 data-i18n="webDevelopment">🌐 Web Development</h3>
+
+                <div class="skill-list">
+
+                    {% for skill in [
+                        'HTML & CSS', 'Flask', 'Django',
+                        'React', 'PHP', 'Bootstrap',
+                        'Frontend Development',
+                        'Backend Development'
+                    ] %}
+
+                    <a class="skill-chip"
+                       data-skill="{{ skill }}"
+                       href="{{ url_for('matches', skill=skill) }}">
+                        {{ skill }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- CYBERSECURITY -->
+            <div class="skill-category">
+
+                <h3 data-i18n="cybersecurity">🔐 Cybersecurity</h3>
+
+                <div class="skill-list">
+
+                    {% for skill in [
+                        'Ethical Hacking', 'Linux',
+                        'Network Security', 'Penetration Testing',
+                        'Cybersecurity', 'Networking',
+                        'Cryptography'
+                    ] %}
+
+                    <a class="skill-chip"
+                       data-skill="{{ skill }}"
+                       href="{{ url_for('matches', skill=skill) }}">
+                        {{ skill }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- DESIGN -->
+            <div class="skill-category">
+
+                <h3 data-i18n="design">🎨 Design & Creativity</h3>
+
+                <div class="skill-list">
+
+                    {% for skill in [
+                        'Graphic Design', 'UI/UX Design',
+                        'Drawing', 'Painting',
+                        'Photography', 'Video Editing',
+                        'Canva', 'Animation'
+                    ] %}
+
+                    <a class="skill-chip"
+                       data-skill="{{ skill }}"
+                       href="{{ url_for('matches', skill=skill) }}">
+                        {{ skill }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- BUSINESS -->
+            <div class="skill-category">
+
+                <h3 data-i18n="business">📊 Business & Productivity</h3>
+
+                <div class="skill-list">
+
+                    {% for skill in [
+                        'Excel', 'PowerPoint',
+                        'Digital Marketing', 'Content Writing',
+                        'Communication', 'Public Speaking',
+                        'Leadership', 'Teamwork'
+                    ] %}
+
+                    <a class="skill-chip"
+                       data-skill="{{ skill }}"
+                       href="{{ url_for('matches', skill=skill) }}">
+                        {{ skill }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- OTHER SKILLS -->
+            <div class="skill-category">
+
+                <h3 data-i18n="otherSkills">✨ Other Skills</h3>
+
+                <div class="skill-list">
+
+                    {% for skill in [
+                        'English Speaking', 'Kannada',
+                        'Hindi', 'Mathematics',
+                        'Science', 'Music',
+                        'Cooking', 'Creative Writing'
+                    ] %}
+
+                    <a class="skill-chip"
+                       data-skill="{{ skill }}"
+                       href="{{ url_for('matches', skill=skill) }}">
+                        {{ skill }}
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <p id="noSearchResults"
+               class="no-students"
+               style="display:none;"
+               data-i18n="noSearchResults">
+                No skills found. Try another search.
+            </p>
+
+        </section>
+
+
+        <!-- SELECTED SKILL STUDENTS -->
+        {% if selected_skill %}
+
+        <hr class="section-divider">
+
+        <section>
+
+            <h2 class="section-heading">
+                <span data-i18n="studentsTeaching">Students Teaching</span>:
+                {{ selected_skill }}
+            </h2>
+
+            {% if skill_students %}
+
+                {% for student in skill_students %}
+
+                <div class="discovery-card">
+
+                    <div class="student-avatar">
+                        {{ student.name[0] | upper }}
+                    </div>
+
+                    <h3>{{ student.name }}</h3>
+
+                    <p>{{ student.email }}</p>
+
+                    <p>
+                        <span class="skill-label" data-i18n="teaching">
+                            Teaching:
+                        </span>
+                        {{ student.teach }}
+                    </p>
+
+                    <p>
+                        <span class="skill-label" data-i18n="learning">
+                            Interested in learning:
+                        </span>
+                        {{ student.learn }}
+                    </p>
+
+                    <form
+                        action="{{ url_for('send_request', receiver_id=student.id) }}"
+                        method="POST"
+                        class="request-form">
+
+                        <textarea
+                            name="message"
+                            data-i18n-placeholder="messagePlaceholder"
+                            placeholder="Introduce yourself and explain what you want to learn..."
+                            maxlength="500"
+                            rows="3"
+                        ></textarea>
+
+                        <button type="submit"
+                                class="primary-btn"
+                                data-i18n="sendRequest">
+                            Send Skill Swap Request
+                        </button>
+
+                    </form>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="no-students">
+
+                    <h3 data-i18n="noStudents">
+                        No students currently teach this skill.
+                    </h3>
+
+                    <p data-i18n="noStudentsDescription">
+                        Check back later as more students join SkillSwap.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- EXISTING SKILL MATCHING -->
+        <hr class="section-divider">
+
+        <section>
+
+            <h2 class="section-heading" data-i18n="yourMatches">
+                Your Skill Matches
+            </h2>
+
+            <div class="matches-grid">
+
+                {% if matches %}
+
+                    {% for student in matches %}
+
+                    <div class="match-card">
+
+                        <div class="match-card-top">
+
+                            <div class="student-avatar">
+                                {{ student.name[0] | upper }}
+                            </div>
+
+                            {% if student.mutual %}
+
+                                <span class="match-badge mutual-badge"
+                                      data-i18n="mutualMatch">
+                                    ★ Mutual Match
+                                </span>
+
+                            {% else %}
+
+                                <span class="match-badge">
+                                    {{ student.match_type }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <h2>{{ student.name }}</h2>
+
+                        <p class="student-email">
+                            {{ student.email }}
+                        </p>
+
+                        {% if student.learning_matches %}
+
+                        <div class="match-details">
+
+                            <h3 data-i18n="learnSkills">
+                                🎓 Skills You Can Learn
+                            </h3>
+
+                            <div class="match-tags">
+
+                                {% for skill in student.learning_matches %}
+                                    <span>{{ skill }}</span>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                        {% endif %}
+
+
+                        {% if student.teaching_matches %}
+
+                        <div class="match-details">
+
+                            <h3 data-i18n="teachSkills">
+                                🚀 Skills You Can Teach
+                            </h3>
+
+                            <div class="match-tags">
+
+                                {% for skill in student.teaching_matches %}
+                                    <span>{{ skill }}</span>
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                        {% endif %}
+
+
+                        <form
+                            action="{{ url_for('send_request', receiver_id=student.id) }}"
+                            method="POST"
+                            class="request-form">
+
+                            <textarea
+                                name="message"
+                                data-i18n-placeholder="messagePlaceholder"
+                                placeholder="Introduce yourself and explain what you want to learn..."
+                                maxlength="500"
+                                rows="3"
+                            ></textarea>
+
+                            <button type="submit"
+                                    class="primary-btn"
+                                    data-i18n="sendRequest">
+                                Send Skill Swap Request
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-matches">
+
+                        <div class="empty-icon">🔍</div>
+
+                        <h2 data-i18n="noMatches">
+                            No Skill Matches Found Yet
+                        </h2>
+
+                        <p data-i18n="noMatchesDescription">
+                            More students may join soon. Update your
+                            skills to discover more opportunities.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- TRANSLATIONS AND SEARCH -->
+    <script>
+
+        const translations = {
+
+            en: {
+                dashboard: "Dashboard",
+                logout: "Logout",
+
+                requestSent: "Your skill swap request was sent successfully!",
+                duplicateRequest: "You have already sent a request to this student.",
+                invalidRequest: "Invalid request.",
+                messageError: "Your message must be under 500 characters.",
+
+                tagline: "CONNECT AND LEARN TOGETHER",
+                heading: "Explore Skills",
+                description: "Discover new skills, find learning partners and exchange knowledge with other students.",
+
+                catalogueTitle: "Explore Different Skills",
+                catalogueDescription: "Choose a skill to discover students who can teach it.",
+                searchPlaceholder: "Search for a skill...",
+
+                programming: "💻 Programming",
+                webDevelopment: "🌐 Web Development",
+                cybersecurity: "🔐 Cybersecurity",
+                design: "🎨 Design & Creativity",
+                business: "📊 Business & Productivity",
+                otherSkills: "✨ Other Skills",
+
+                noSearchResults: "No skills found. Try another search.",
+
+                studentsTeaching: "Students Teaching",
+                teaching: "Teaching:",
+                learning: "Interested in learning:",
+                noStudents: "No students currently teach this skill.",
+                noStudentsDescription: "Check back later as more students join SkillSwap.",
+
+                yourMatches: "Your Skill Matches",
+                mutualMatch: "★ Mutual Match",
+                learnSkills: "🎓 Skills You Can Learn",
+                teachSkills: "🚀 Skills You Can Teach",
+
+                messagePlaceholder: "Introduce yourself and explain what you want to learn...",
+                sendRequest: "Send Skill Swap Request",
+
+                noMatches: "No Skill Matches Found Yet",
+                noMatchesDescription: "More students may join soon. Update your skills to discover more opportunities."
+            },
+
+            kn: {
+                dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+                logout: "ಲಾಗ್ ಔಟ್",
+
+                requestSent: "ನಿಮ್ಮ ಕೌಶಲ್ಯ ವಿನಿಮಯ ವಿನಂತಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಕಳುಹಿಸಲಾಗಿದೆ!",
+                duplicateRequest: "ನೀವು ಈಗಾಗಲೇ ಈ ವಿದ್ಯಾರ್ಥಿಗೆ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಿದ್ದೀರಿ.",
+                invalidRequest: "ಅಮಾನ್ಯ ವಿನಂತಿ.",
+                messageError: "ನಿಮ್ಮ ಸಂದೇಶವು 500 ಅಕ್ಷರಗಳಿಗಿಂತ ಕಡಿಮೆ ಇರಬೇಕು.",
+
+                tagline: "ಒಟ್ಟಿಗೆ ಸಂಪರ್ಕಿಸಿ ಮತ್ತು ಕಲಿಯಿರಿ",
+                heading: "ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                description: "ಹೊಸ ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ, ಕಲಿಕೆಯ ಪಾಲುದಾರರನ್ನು ಹುಡುಕಿ ಮತ್ತು ಇತರ ವಿದ್ಯಾರ್ಥಿಗಳೊಂದಿಗೆ ಜ್ಞಾನವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.",
+
+                catalogueTitle: "ವಿವಿಧ ಕೌಶಲ್ಯಗಳನ್ನು ಅನ್ವೇಷಿಸಿ",
+                catalogueDescription: "ನಿಮಗೆ ಕಲಿಸಬಲ್ಲ ವಿದ್ಯಾರ್ಥಿಗಳನ್ನು ಹುಡುಕಲು ಕೌಶಲ್ಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+                searchPlaceholder: "ಕೌಶಲ್ಯವನ್ನು ಹುಡುಕಿ...",
+
+                programming: "💻 ಪ್ರೋಗ್ರಾಮಿಂಗ್",
+                webDevelopment: "🌐 ವೆಬ್ ಅಭಿವೃದ್ಧಿ",
+                cybersecurity: "🔐 ಸೈಬರ್ ಭದ್ರತೆ",
+                design: "🎨 ವಿನ್ಯಾಸ ಮತ್ತು ಸೃಜನಶೀಲತೆ",
+                business: "📊 ವ್ಯವಹಾರ ಮತ್ತು ಉತ್ಪಾದಕತೆ",
+                otherSkills: "✨ ಇತರ ಕೌಶಲ್ಯಗಳು",
+
+                noSearchResults: "ಯಾವುದೇ ಕೌಶಲ್ಯ ಕಂಡುಬಂದಿಲ್ಲ. ಬೇರೆ ಪದವನ್ನು ಹುಡುಕಿ.",
+
+                studentsTeaching: "ಕಲಿಸುತ್ತಿರುವ ವಿದ್ಯಾರ್ಥಿಗಳು",
+                teaching: "ಕಲಿಸುವ ಕೌಶಲ್ಯಗಳು:",
+                learning: "ಕಲಿಯಲು ಆಸಕ್ತಿ:",
+                noStudents: "ಪ್ರಸ್ತುತ ಈ ಕೌಶಲ್ಯವನ್ನು ಕಲಿಸುವ ವಿದ್ಯಾರ್ಥಿಗಳಿಲ್ಲ.",
+                noStudentsDescription: "ಹೆಚ್ಚಿನ ವಿದ್ಯಾರ್ಥಿಗಳು SkillSwap ಗೆ ಸೇರಿದಾಗ ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.",
+
+                yourMatches: "ನಿಮ್ಮ ಕೌಶಲ್ಯ ಹೊಂದಾಣಿಕೆಗಳು",
+                mutualMatch: "★ ಪರಸ್ಪರ ಹೊಂದಾಣಿಕೆ",
+                learnSkills: "🎓 ನೀವು ಕಲಿಯಬಹುದಾದ ಕೌಶಲ್ಯಗಳು",
+                teachSkills: "🚀 ನೀವು ಕಲಿಸಬಹುದಾದ ಕೌಶಲ್ಯಗಳು",
+
+                messagePlaceholder: "ನಿಮ್ಮನ್ನು ಪರಿಚಯಿಸಿಕೊಳ್ಳಿ ಮತ್ತು ನೀವು ಏನು ಕಲಿಯಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ವಿವರಿಸಿ...",
+                sendRequest: "ಕೌಶಲ್ಯ ವಿನಿಮಯ ವಿನಂತಿ ಕಳುಹಿಸಿ",
+
+                noMatches: "ಇನ್ನೂ ಯಾವುದೇ ಕೌಶಲ್ಯ ಹೊಂದಾಣಿಕೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ",
+                noMatchesDescription: "ಶೀಘ್ರದಲ್ಲೇ ಹೆಚ್ಚಿನ ವಿದ್ಯಾರ್ಥಿಗಳು ಸೇರಬಹುದು. ಹೆಚ್ಚಿನ ಅವಕಾಶಗಳಿಗಾಗಿ ನಿಮ್ಮ ಕೌಶಲ್ಯಗಳನ್ನು ನವೀಕರಿಸಿ."
+            },
+
+            hi: {
+                dashboard: "डैशबोर्ड",
+                logout: "लॉग आउट",
+
+                requestSent: "आपका कौशल विनिमय अनुरोध सफलतापूर्वक भेज दिया गया है!",
+                duplicateRequest: "आप इस विद्यार्थी को पहले ही अनुरोध भेज चुके हैं।",
+                invalidRequest: "अमान्य अनुरोध।",
+                messageError: "आपका संदेश 500 अक्षरों से कम होना चाहिए।",
+
+                tagline: "जुड़ें और साथ मिलकर सीखें",
+                heading: "कौशल खोजें",
+                description: "नए कौशल खोजें, सीखने के साथी ढूंढें और अन्य विद्यार्थियों के साथ ज्ञान साझा करें।",
+
+                catalogueTitle: "विभिन्न कौशल खोजें",
+                catalogueDescription: "आपको सिखाने वाले विद्यार्थियों को खोजने के लिए कौशल चुनें।",
+                searchPlaceholder: "कौशल खोजें...",
+
+                programming: "💻 प्रोग्रामिंग",
+                webDevelopment: "🌐 वेब डेवलपमेंट",
+                cybersecurity: "🔐 साइबर सुरक्षा",
+                design: "🎨 डिजाइन और रचनात्मकता",
+                business: "📊 व्यवसाय और उत्पादकता",
+                otherSkills: "✨ अन्य कौशल",
+
+                noSearchResults: "कोई कौशल नहीं मिला। दूसरा शब्द खोजें।",
+
+                studentsTeaching: "सिखाने वाले विद्यार्थी",
+                teaching: "सिखाते हैं:",
+                learning: "सीखने में रुचि:",
+                noStudents: "फिलहाल इस कौशल को सिखाने वाला कोई विद्यार्थी नहीं है।",
+                noStudentsDescription: "अधिक विद्यार्थियों के जुड़ने पर दोबारा देखें।",
+
+                yourMatches: "आपके कौशल मेल",
+                mutualMatch: "★ आपसी मेल",
+                learnSkills: "🎓 वे कौशल जिन्हें आप सीख सकते हैं",
+                teachSkills: "🚀 वे कौशल जिन्हें आप सिखा सकते हैं",
+
+                messagePlaceholder: "अपना परिचय दें और बताएं कि आप क्या सीखना चाहते हैं...",
+                sendRequest: "कौशल विनिमय अनुरोध भेजें",
+
+                noMatches: "अभी कोई कौशल मेल नहीं मिला",
+                noMatchesDescription: "जल्द ही और विद्यार्थी जुड़ सकते हैं। अधिक अवसरों के लिए अपने कौशल अपडेट करें।"
+            }
+
+        };
+
+
+        const languageSelect =
+            document.getElementById("languageSelect");
+
+
+        function changeLanguage(language) {
+
+            const selectedTranslations =
+                translations[language] || translations.en;
+
+            document.documentElement.lang = language;
+
+            document.querySelectorAll("[data-i18n]").forEach(element => {
+
+                const key = element.getAttribute("data-i18n");
+
+                if (selectedTranslations[key]) {
+                    element.textContent = selectedTranslations[key];
+                }
+
+            });
+
+
+            document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+
+                const key = element.getAttribute("data-i18n-placeholder");
+
+                if (selectedTranslations[key]) {
+                    element.placeholder = selectedTranslations[key];
+                }
+
+            });
+
+
+            document.getElementById("dashboardLink").textContent =
+                selectedTranslations.dashboard;
+
+            document.getElementById("logoutButton").textContent =
+                selectedTranslations.logout;
+
+        }
+
+
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        languageSelect.value = savedLanguage;
+
+        changeLanguage(savedLanguage);
+
+
+        languageSelect.addEventListener("change", function () {
+
+            const selectedLanguage = this.value;
+
+            localStorage.setItem(
+                "skillswapLanguage",
+                selectedLanguage
+            );
+
+            changeLanguage(selectedLanguage);
+
+        });
+
+
+        // SEARCH SKILLS
+        const skillSearch =
+            document.getElementById("skillSearch");
+
+        const skillCategories =
+            document.querySelectorAll(".skill-category");
+
+        const noSearchResults =
+            document.getElementById("noSearchResults");
+
+
+        skillSearch.addEventListener("input", function () {
+
+            const searchText =
+                this.value.trim().toLowerCase();
+
+            let totalVisible = 0;
+
+            skillCategories.forEach(category => {
+
+                const skillLinks =
+                    category.querySelectorAll(".skill-chip");
+
+                let visibleInCategory = 0;
+
+                skillLinks.forEach(link => {
+
+                    const skillName =
+                        link.dataset.skill.toLowerCase();
+
+                    const matches =
+                        skillName.includes(searchText);
+
+                    link.style.display =
+                        matches ? "inline-block" : "none";
+
+                    if (matches) {
+                        visibleInCategory++;
+                        totalVisible++;
+                    }
+
+                });
+
+                category.style.display =
+                    visibleInCategory > 0 ? "block" : "none";
+
+            });
+
+            noSearchResults.style.display =
+                totalVisible === 0 ? "block" : "none";
+
+        });
+
+
+        // Highlight selected skill
+        const selectedSkill = document.body.dataset.selectedSkill || "";
+
+        document.querySelectorAll(".skill-chip").forEach(link => {
+
+            if (
+                selectedSkill &&
+                link.dataset.skill.toLowerCase() ===
+                selectedSkill.toLowerCase()
+            ) {
+                link.classList.add("active");
+            }
+
+        });
+
+    </script>
+
+</body>
+</html>

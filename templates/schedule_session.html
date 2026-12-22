@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Schedule Session | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #f1f7f7;
+            font-family: Arial, sans-serif;
+        }
+
+        .schedule-container {
+            max-width: 550px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+        }
+
+        .language-container {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+
+        .language-container select {
+            padding: 8px 12px;
+            border: 1px solid #087f80;
+            border-radius: 6px;
+            background: white;
+            color: #087f80;
+            cursor: pointer;
+        }
+
+        h2 {
+            color: #087f80;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+        }
+
+        input, textarea, .teacher-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            resize: vertical;
+        }
+
+        .meet-instructions {
+            background: #f1f7f7;
+            border-left: 4px solid #087f80;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 6px;
+            color: #555;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .meet-instructions a {
+            color: #087f80;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #b42318;
+            border: 1px solid #f2b8b5;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 13px;
+            background: #087f80;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #066667;
+        }
+
+        .back-link {
+            display: block;
+            margin-top: 20px;
+            text-align: center;
+            color: #087f80;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            .schedule-container {
+                margin: 20px 15px;
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="schedule-container">
+
+    <div class="language-container">
+        <select id="languageSelect" onchange="changeLanguage()">
+            <option value="en">English</option>
+            <option value="kn">ಕನ್ನಡ</option>
+            <option value="hi">हिन्दी</option>
+        </select>
+    </div>
+
+    <h2 data-translate="heading">
+        📅 Schedule Learning Session
+    </h2>
+
+    <p class="subtitle">
+        <span data-translate="subtitle">
+            Plan your next learning session with
+        </span>
+        {{ student["name"] }}
+    </p>
+
+    {% if message %}
+        <div class="error-message" role="alert">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <form method="POST">
+
+        <label for="skill" data-translate="skillLabel">
+            Skill to Learn / Teach
+        </label>
+
+        <input
+            type="text"
+            id="skill"
+            name="skill"
+            placeholder="Example: Python Programming"
+            data-translate-placeholder="skillPlaceholder"
+            maxlength="100"
+            required
+        >
+
+        <label for="teacher_id" data-translate="teacherLabel">
+            Who is teaching this session?
+        </label>
+
+        <select
+            id="teacher_id"
+            name="teacher_id"
+            class="teacher-select"
+            required
+        >
+            <option value="{{ session_user_id }}" data-translate="youOption">
+                You
+            </option>
+
+            <option value="{{ student['id'] }}">
+                {{ student["name"] }}
+            </option>
+        </select>
+
+        <label for="session_date" data-translate="dateLabel">
+            Session Date
+        </label>
+
+        <input
+            type="date"
+            id="session_date"
+            name="session_date"
+            min="{{ today }}"
+            required
+        >
+
+        <label for="session_time" data-translate="timeLabel">
+            Session Time
+        </label>
+
+        <input
+            type="time"
+            id="session_time"
+            name="session_time"
+            required
+        >
+
+        <label for="meet_link" data-translate="meetLabel">
+            Google Meet Link
+        </label>
+
+        <input
+            type="url"
+            id="meet_link"
+            name="meet_link"
+            placeholder="https://meet.google.com/abc-defg-hij"
+            data-translate-placeholder="meetPlaceholder"
+            maxlength="500"
+            required
+        >
+
+        <div class="meet-instructions">
+            <strong data-translate="meetInfoTitle">
+                How to create a Google Meet link:
+            </strong>
+
+            <ol>
+                <li data-translate="meetStep1">Open Google Meet.</li>
+                <li data-translate="meetStep2">Select New meeting and create a meeting link.</li>
+                <li data-translate="meetStep3">Copy the meeting link and paste it above.</li>
+            </ol>
+
+            <a href="https://meet.google.com/"
+               target="_blank"
+               rel="noopener noreferrer"
+               data-translate="meetWebsite">
+                Open Google Meet
+            </a>
+        </div>
+
+        <label for="notes" data-translate="notesLabel">
+            Additional Notes
+        </label>
+
+        <textarea
+            id="notes"
+            name="notes"
+            rows="4"
+            placeholder="Add session details..."
+            data-translate-placeholder="notesPlaceholder"
+            maxlength="500"
+        ></textarea>
+
+        <button type="submit" data-translate="submit">
+            Send Session Invitation
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('my_connections') }}"
+       class="back-link"
+       data-translate="back">
+        ← Back to Connections
+    </a>
+
+</div>
+
+<script>
+
+    const translations = {
+
+        en: {
+            heading: "📅 Schedule Learning Session",
+            subtitle: "Plan your next learning session with",
+            skillLabel: "Skill to Learn / Teach",
+            skillPlaceholder: "Example: Python Programming",
+            teacherLabel: "Who is teaching this session?",
+            youOption: "You",
+            dateLabel: "Session Date",
+            timeLabel: "Session Time",
+            meetLabel: "Google Meet Link",
+            meetPlaceholder: "https://meet.google.com/abc-defg-hij",
+            meetInfoTitle: "How to create a Google Meet link:",
+            meetStep1: "Open Google Meet.",
+            meetStep2: "Select New meeting and create a meeting link.",
+            meetStep3: "Copy the meeting link and paste it above.",
+            meetWebsite: "Open Google Meet",
+            notesLabel: "Additional Notes",
+            notesPlaceholder: "Add session details...",
+            submit: "Send Session Invitation",
+            back: "← Back to Connections"
+        },
+
+        kn: {
+            heading: "📅 ಅಧ್ಯಯನ ಅವಧಿಯನ್ನು ನಿಗದಿಪಡಿಸಿ",
+            subtitle: "ನಿಮ್ಮ ಮುಂದಿನ ಅಧ್ಯಯನ ಅವಧಿಯನ್ನು ಇವರೊಂದಿಗೆ ಯೋಜಿಸಿ:",
+            skillLabel: "ಕಲಿಯುವ / ಕಲಿಸುವ ಕೌಶಲ್ಯ",
+            skillPlaceholder: "ಉದಾಹರಣೆ: Python ಪ್ರೋಗ್ರಾಮಿಂಗ್",
+            teacherLabel: "ಈ ಅಧಿವೇಶನದಲ್ಲಿ ಯಾರು ಕಲಿಸುತ್ತಾರೆ?",
+            youOption: "ನೀವು",
+            dateLabel: "ಅಧಿವೇಶನದ ದಿನಾಂಕ",
+            timeLabel: "ಅಧಿವೇಶನದ ಸಮಯ",
+            meetLabel: "Google Meet ಲಿಂಕ್",
+            meetPlaceholder: "Google Meet ಲಿಂಕ್ ಇಲ್ಲಿ ನಮೂದಿಸಿ",
+            meetInfoTitle: "Google Meet ಲಿಂಕ್ ರಚಿಸುವ ವಿಧಾನ:",
+            meetStep1: "Google Meet ತೆರೆಯಿರಿ.",
+            meetStep2: "New meeting ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು ಸಭೆಯ ಲಿಂಕ್ ರಚಿಸಿ.",
+            meetStep3: "ಲಿಂಕ್ ನಕಲಿಸಿ ಮತ್ತು ಮೇಲಿನ ಜಾಗದಲ್ಲಿ ಅಂಟಿಸಿ.",
+            meetWebsite: "Google Meet ತೆರೆಯಿರಿ",
+            notesLabel: "ಹೆಚ್ಚುವರಿ ಟಿಪ್ಪಣಿಗಳು",
+            notesPlaceholder: "ಅಧಿವೇಶನದ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ...",
+            submit: "ಅಧಿವೇಶನದ ಆಹ್ವಾನವನ್ನು ಕಳುಹಿಸಿ",
+            back: "← ಸಂಪರ್ಕಗಳಿಗೆ ಹಿಂತಿರುಗಿ"
+        },
+
+        hi: {
+            heading: "📅 सीखने का सत्र निर्धारित करें",
+            subtitle: "अपना अगला सीखने का सत्र इनके साथ तय करें:",
+            skillLabel: "सीखने / सिखाने का कौशल",
+            skillPlaceholder: "उदाहरण: Python प्रोग्रामिंग",
+            teacherLabel: "इस सत्र में कौन सिखाएगा?",
+            youOption: "आप",
+            dateLabel: "सत्र की तारीख",
+            timeLabel: "सत्र का समय",
+            meetLabel: "Google Meet लिंक",
+            meetPlaceholder: "यहाँ Google Meet लिंक डालें",
+            meetInfoTitle: "Google Meet लिंक कैसे बनाएँ:",
+            meetStep1: "Google Meet खोलें।",
+            meetStep2: "New meeting चुनें और मीटिंग लिंक बनाएँ।",
+            meetStep3: "लिंक कॉपी करके ऊपर दिए गए बॉक्स में पेस्ट करें।",
+            meetWebsite: "Google Meet खोलें",
+            notesLabel: "अतिरिक्त नोट्स",
+            notesPlaceholder: "सत्र का विवरण जोड़ें...",
+            submit: "सत्र का आमंत्रण भेजें",
+            back: "← कनेक्शन पर वापस जाएँ"
+        }
+
+    };
+
+    function applyLanguage(language) {
+
+        const selected = translations[language] || translations.en;
+
+        document.querySelectorAll("[data-translate]").forEach(element => {
+
+            const key = element.getAttribute("data-translate");
+
+            if (selected[key]) {
+                element.textContent = selected[key];
+            }
+
+        });
+
+        document.querySelectorAll("[data-translate-placeholder]").forEach(element => {
+
+            const key = element.getAttribute("data-translate-placeholder");
+
+            if (selected[key]) {
+                element.placeholder = selected[key];
+            }
+
+        });
+
+        document.documentElement.lang = language;
+
+    }
+
+    function changeLanguage() {
+
+        const language = document.getElementById("languageSelect").value;
+
+        localStorage.setItem("skillswapLanguage", language);
+
+        applyLanguage(language);
+
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        document.getElementById("languageSelect").value = savedLanguage;
+
+        applyLanguage(savedLanguage);
+
+    });
+
+</script>
+
+</body>
+</html>

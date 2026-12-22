@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillSwap | Learn & Teach Together</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header>
+        <nav class="navbar">
+            <div class="logo">Skill<span>Swap.</span></div>
+
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#skills">Explore Skills</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+            </ul>
+
+            <div class="nav-buttons">
+                <a href="/login" class="login-btn">Login</a>
+                <a href="/register" class="register-btn">Get Started</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <p class="tagline">LEARN • SHARE • GROW</p>
+
+            <h1>
+                Exchange Skills.<br>
+                <span>Build Your Future.</span>
+            </h1>
+
+            <p class="hero-description">
+                Everyone has something to teach and something to learn.
+                Connect with people, exchange knowledge and grow together
+                with SkillSwap.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#skills" class="primary-btn">Explore Skills →</a>
+                <a href="#how-it-works" class="secondary-btn">
+                    How It Works
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div>
+                    <h3>Learn</h3>
+                    <p>New Skills</p>
+                </div>
+                <div>
+                    <h3>Teach</h3>
+                    <p>Your Expertise</p>
+                </div>
+                <div>
+                    <h3>Grow</h3>
+                    <p>Together</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="hero-visual">
+            <div class="visual-card">
+                <div class="visual-icon">💡</div>
+                <h2>Share What You Know</h2>
+                <p>Learn What You Love</p>
+                <div class="swap-icon">⇄</div>
+                <span>Knowledge Has No Limits</span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Skills Section -->
+    <section class="skills-section" id="skills">
+
+        <div class="section-heading">
+            <p class="tagline">DISCOVER OPPORTUNITIES</p>
+            <h2>Explore Popular Skills</h2>
+            <p>Find something new to learn or share your knowledge.</p>
+        </div>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="skillSearch"
+                placeholder="Search skills... (e.g. Python, Design)"
+            >
+            <button type="button" id="searchBtn">Search</button>
+        </div>
+
+        <div class="skills-grid" id="skillsGrid">
+
+            <div class="skill-card">
+                <div class="skill-icon">💻</div>
+                <h3>Web Development</h3>
+                <p>Learn HTML, CSS and JavaScript.</p>
+                <span>Technology</span>
+            </div>
+
+            <div class="skill-card">
+                <div class="skill-icon">🐍</div>
+                <h3>Python Programming</h3>
+                <p>Explore Python programming basics.</p>
+                <span>Programming</span>
+            </div>
+
+            <div class="skill-card">
+                <div class="skill-icon">🎨</div>
+                <h3>UI/UX Design</h3>
+                <p>Learn creative digital design.</p>
+                <span>Design</span>
+            </div>
+
+            <div class="skill-card">
+                <div class="skill-icon">📸</div>
+                <h3>Photography</h3>
+                <p>Develop your photography skills.</p>
+                <span>Creative</span>
+            </div>
+
+            <div class="skill-card">
+                <div class="skill-icon">🗣️</div>
+                <h3>Communication</h3>
+                <p>Improve your communication skills.</p>
+                <span>Personal Growth</span>
+            </div>
+
+            <div class="skill-card">
+                <div class="skill-icon">📊</div>
+                <h3>Data Analysis</h3>
+                <p>Discover data analysis techniques.</p>
+                <span>Technology</span>
+            </div>
+
+        </div>
+
+        <p id="noResults" class="no-results" hidden>
+            No matching skills found.
+        </p>
+
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-section" id="how-it-works">
+
+        <div class="section-heading">
+            <p class="tagline">SIMPLE AND EASY</p>
+            <h2>How SkillSwap Works</h2>
+            <p>Start your skill-sharing journey in three simple steps.</p>
+        </div>
+
+        <div class="steps-container">
+
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <h3>Create Your Profile</h3>
+                <p>Showcase the skills you can teach and the skills you want to learn.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <h3>Find Your Match</h3>
+                <p>Connect with people who share your learning interests.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <h3>Exchange Skills</h3>
+                <p>Share knowledge, learn together and build new connections.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="logo">Skill<span>Swap.</span></div>
+        <p>Learn a skill. Teach a skill. Grow together.</p>
+        <p class="copyright">
+            © 2026 SkillSwap. All rights reserved.
+        </p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

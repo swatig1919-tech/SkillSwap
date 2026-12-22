@@ -1,0 +1,504 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0fdfa;
+            color: #1e293b;
+        }
+
+        .notification-nav {
+            background: white;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 12px rgba(15,118,110,0.08);
+            gap: 15px;
+        }
+
+        .notification-logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #134e4a;
+            text-decoration: none;
+        }
+
+        .notification-logo span {
+            color: #0f766e;
+        }
+
+        .notification-nav a:last-child {
+            color: #0f766e;
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .notification-nav-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .notification-nav select {
+            padding: 8px 10px;
+            border: 1px solid #ccfbf1;
+            border-radius: 7px;
+            color: #134e4a;
+            background: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .notification-container {
+            max-width: 900px;
+            margin: 45px auto;
+            padding: 0 22px 40px;
+        }
+
+        .notification-heading {
+            margin-bottom: 30px;
+        }
+
+        .notification-heading .eyebrow {
+            color: #0f766e;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .notification-heading h1 {
+            color: #134e4a;
+            font-size: 32px;
+            margin: 0 0 10px;
+        }
+
+        .notification-heading p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .notification-count {
+            display: inline-block;
+            background: #ccfbf1;
+            color: #115e59;
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .notification-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .notification-card {
+            background: white;
+            padding: 22px;
+            border-radius: 13px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 15px rgba(15,118,110,0.05);
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: 0.2s;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15,118,110,0.10);
+        }
+
+        .notification-icon {
+            width: 46px;
+            height: 46px;
+            min-width: 46px;
+            border-radius: 12px;
+            background: #ccfbf1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .notification-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .notification-content p {
+            margin: 3px 0 10px;
+            color: #334155;
+            font-size: 15px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .notification-content small {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .notification-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .notification-unread {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .notification-read {
+            background: #ccfbf1;
+            color: #115e59;
+        }
+
+        .notification-empty {
+            background: white;
+            padding: 55px 25px;
+            border-radius: 16px;
+            text-align: center;
+            border: 1px solid #ccfbf1;
+            box-shadow: 0 4px 18px rgba(15,118,110,0.05);
+        }
+
+        .empty-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .notification-empty h2 {
+            color: #134e4a;
+            font-size: 21px;
+            margin-bottom: 10px;
+        }
+
+        .notification-empty p {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .notification-footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media(max-width:600px) {
+            .notification-nav {
+                padding: 16px 20px;
+            }
+
+            .notification-logo {
+                font-size: 22px;
+            }
+
+            .notification-container {
+                margin-top: 30px;
+                padding: 0 15px 30px;
+            }
+
+            .notification-heading h1 {
+                font-size: 27px;
+            }
+
+            .notification-card {
+                padding: 16px;
+                gap: 11px;
+            }
+
+            .notification-icon {
+                width: 39px;
+                height: 39px;
+                min-width: 39px;
+                font-size: 19px;
+            }
+
+            .notification-nav-right {
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="notification-nav">
+
+        <a href="/" class="notification-logo">
+            Skill<span>Swap.</span>
+        </a>
+
+        <div class="notification-nav-right">
+
+            <select id="languageSelect"
+                    aria-label="Select language">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ</option>
+                <option value="hi">हिन्दी</option>
+            </select>
+
+            <a href="{{ url_for('dashboard') }}"
+               id="backDashboard">
+                ← Back to Dashboard
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Main Content -->
+    <main class="notification-container">
+
+        <section class="notification-heading">
+
+            <p class="eyebrow" data-i18n="eyebrow">
+                STAY CONNECTED
+            </p>
+
+            <h1 data-i18n="heading">
+                My Notifications 🔔
+            </h1>
+
+            <p data-i18n="description">
+                Stay updated with your SkillSwap activities
+                and never miss a learning opportunity.
+            </p>
+
+            {% if notifications %}
+
+                <span class="notification-count">
+
+                    <span>{{ notifications|length }}</span>
+
+                    <span data-i18n="notificationCount">
+                        Notifications
+                    </span>
+
+                </span>
+
+            {% endif %}
+
+        </section>
+
+
+        {% if notifications %}
+
+            <section class="notification-list">
+
+                {% for notification in notifications %}
+
+                    <div class="notification-card">
+
+                        <div class="notification-icon">
+                            🔔
+                        </div>
+
+                        <div class="notification-content">
+
+                            <!-- Dynamic notification message -->
+                            <p>
+                                {{ notification["message"] }}
+                            </p>
+
+                            <small>
+                                🕒 {{ notification["created_at"] }}
+                            </small>
+
+                        </div>
+
+                        {% if notification["is_read"] == 0 %}
+
+                            <span class="notification-status notification-unread"
+                                  data-i18n="new">
+                                New
+                            </span>
+
+                        {% else %}
+
+                            <span class="notification-status notification-read"
+                                  data-i18n="read">
+                                Read
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            </section>
+
+        {% else %}
+
+            <section class="notification-empty">
+
+                <div class="empty-icon">🔔</div>
+
+                <h2 data-i18n="emptyHeading">
+                    You're all caught up!
+                </h2>
+
+                <p data-i18n="emptyDescription">
+                    No notifications yet. When someone sends you
+                    a skill swap request or updates a request,
+                    you'll see it here.
+                </p>
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- Footer -->
+    <footer class="notification-footer">
+        SkillSwap © 2026 | <span data-i18n="footer">Learn • Teach • Connect</span>
+    </footer>
+
+
+    <!-- Language Translation -->
+    <script>
+
+        const translations = {
+
+            en: {
+                backDashboard: "← Back to Dashboard",
+
+                eyebrow: "STAY CONNECTED",
+                heading: "My Notifications 🔔",
+                description: "Stay updated with your SkillSwap activities and never miss a learning opportunity.",
+
+                notificationCount: "Notifications",
+                new: "New",
+                read: "Read",
+
+                emptyHeading: "You're all caught up!",
+                emptyDescription: "No notifications yet. When someone sends you a skill swap request or updates a request, you'll see it here.",
+
+                footer: "Learn • Teach • Connect"
+            },
+
+            kn: {
+                backDashboard: "← ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+
+                eyebrow: "ಸಂಪರ್ಕದಲ್ಲಿರಿ",
+                heading: "ನನ್ನ ಅಧಿಸೂಚನೆಗಳು 🔔",
+                description: "ನಿಮ್ಮ SkillSwap ಚಟುವಟಿಕೆಗಳ ಕುರಿತು ನವೀಕರಣಗಳನ್ನು ಪಡೆಯಿರಿ ಮತ್ತು ಕಲಿಕೆಯ ಅವಕಾಶಗಳನ್ನು ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ.",
+
+                notificationCount: "ಅಧಿಸೂಚನೆಗಳು",
+                new: "ಹೊಸದು",
+                read: "ಓದಲಾಗಿದೆ",
+
+                emptyHeading: "ನೀವು ಎಲ್ಲಾ ಅಧಿಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿದ್ದೀರಿ!",
+                emptyDescription: "ಇನ್ನೂ ಯಾವುದೇ ಅಧಿಸೂಚನೆಗಳಿಲ್ಲ. ಯಾರಾದರೂ ನಿಮಗೆ ಕೌಶಲ್ಯ ವಿನಿಮಯ ವಿನಂತಿಯನ್ನು ಕಳುಹಿಸಿದಾಗ ಅಥವಾ ವಿನಂತಿಯನ್ನು ನವೀಕರಿಸಿದಾಗ ಅದು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.",
+
+                footer: "ಕಲಿಯಿರಿ • ಕಲಿಸಿರಿ • ಸಂಪರ್ಕಿಸಿರಿ"
+            },
+
+            hi: {
+                backDashboard: "← डैशबोर्ड पर वापस जाएं",
+
+                eyebrow: "जुड़े रहें",
+                heading: "मेरी सूचनाएं 🔔",
+                description: "अपनी SkillSwap गतिविधियों की जानकारी रखें और सीखने का कोई अवसर न चूकें।",
+
+                notificationCount: "सूचनाएं",
+                new: "नई",
+                read: "पढ़ी गई",
+
+                emptyHeading: "आपकी सभी सूचनाएं देख ली गई हैं!",
+                emptyDescription: "अभी कोई सूचना नहीं है। जब कोई आपको कौशल विनिमय अनुरोध भेजेगा या किसी अनुरोध को अपडेट करेगा, तो वह यहाँ दिखाई देगा।",
+
+                footer: "सीखें • सिखाएं • जुड़ें"
+            }
+
+        };
+
+
+        const languageSelect =
+            document.getElementById("languageSelect");
+
+
+        function changeLanguage(language) {
+
+            const selectedTranslations =
+                translations[language] || translations.en;
+
+            document.documentElement.lang = language;
+
+
+            // Translate all fixed text
+            document.querySelectorAll("[data-i18n]").forEach(element => {
+
+                const key = element.getAttribute("data-i18n");
+
+                if (selectedTranslations[key]) {
+                    element.textContent = selectedTranslations[key];
+                }
+
+            });
+
+
+            // Translate dashboard navigation
+            document.getElementById("backDashboard").textContent =
+                selectedTranslations.backDashboard;
+
+        }
+
+
+        // Load saved language
+        const savedLanguage =
+            localStorage.getItem("skillswapLanguage") || "en";
+
+        languageSelect.value = savedLanguage;
+
+        changeLanguage(savedLanguage);
+
+
+        // Save language preference
+        languageSelect.addEventListener("change", function () {
+
+            const selectedLanguage = this.value;
+
+            localStorage.setItem("skillswapLanguage", selectedLanguage);
+
+            changeLanguage(selectedLanguage);
+
+        });
+
+    </script>
+
+</body>
+</html>
